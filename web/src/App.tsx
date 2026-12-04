@@ -5,6 +5,7 @@ import ScoreCard from "./components/ScoreCard";
 import Buttons from "./components/Buttons";
 import { useLocalStorage } from "./components/useLocalStorage";
 import DiceWidget from "./components/DiceWidget";
+import TimerWidget from "./components/TimerWidget";
 
 // "counters" is replaced by the CLI scaffold or deployment flow with this app's id.
 export const fas = initApp({ appId: "counters" });
@@ -71,7 +72,7 @@ export default function App() {
     >
       <div className="mx-auto w-full max-w-6xl p-4 sm:p-8">
         {path === "/" ? <Home /> : ""}
-        {path === "/about" ? <About /> : ""}
+        {/* {path === "/about" ? <About /> : ""} */}
         {AppFeatures.map((feature) =>
           path === feature.link ? feature.page : "",
         )}
@@ -103,17 +104,17 @@ function Home() {
   );
 }
 
-function About() {
-  return (
-    <>
-      <PageHeader title="About" />
-      <p style={{ color: "var(--muted)" }}>
-        counters is a free app on{" "}
-        <a href="https://freeappstore.online">FreeAppStore</a>.
-      </p>
-    </>
-  );
-}
+// function About() {
+//   return (
+//     <>
+//       <PageHeader title="About" />
+//       <p style={{ color: "var(--muted)" }}>
+//         counters is a free app on{" "}
+//         <a href="https://freeappstore.online">FreeAppStore</a>.
+//       </p>
+//     </>
+//   );
+// }
 
 function ScoreCounter() {
   type Player = { id: number; name: string; score: number };
@@ -203,58 +204,10 @@ function Dice() {
 }
 
 function GameClock() {
-  const [time, setTime] = useState<number>(0);
-  const [isRunning, setIsRunning] = useState<boolean>(false);
-
-  useEffect(() => {
-    let timer: NodeJS.Timeout;
-    if (isRunning) {
-      timer = setInterval(() => {
-        setTime((prevTime) => prevTime + 1);
-      }, 1000);
-    } else if (!isRunning && time !== 0) {
-      clearInterval(timer);
-    }
-    return () => clearInterval(timer);
-  }, [isRunning, time]);
-
-  const toggleClock = () => {
-    setIsRunning(!isRunning);
-  };
-
-  const resetClock = () => {
-    setIsRunning(false);
-    setTime(0);
-  };
-
   return (
     <>
       <PageHeader title="Game Clock" />
-      <div className="flex flex-col items-center justify-center h-full">
-        <div className="text-4xl font-bold mb-4">Game Clock</div>
-        <p className="text-lg text-gray-600 mb-8">
-          Start, stop, and reset the game clock!
-        </p>
-        <div className="flex items-center justify-center m-4 w-40 h-20 text-4xl text-center font-semibold border border-2 rounded-lg">
-          <p>{new Date(time * 1000).toISOString().substr(11, 8)}</p>
-        </div>
-        <div className="flex gap-4">
-          <button
-            className={`px-4 py-2 ${
-              isRunning ? "bg-red-500" : "bg-green-500"
-            } text-white rounded hover:opacity-80 cursor-pointer`}
-            onClick={toggleClock}
-          >
-            {isRunning ? "Stop" : "Start"}
-          </button>
-          <button
-            className="px-4 py-2 bg-gray-500 text-white rounded hover:opacity-80 cursor-pointer"
-            onClick={resetClock}
-          >
-            Reset
-          </button>
-        </div>
-      </div>
+      <TimerWidget />
     </>
   );
 }
