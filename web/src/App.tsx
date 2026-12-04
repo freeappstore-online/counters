@@ -6,6 +6,7 @@ import Buttons from "./components/Buttons";
 import { useLocalStorage } from "./components/useLocalStorage";
 import DiceWidget from "./components/DiceWidget";
 import TimerWidget from "./components/TimerWidget";
+import { Trash } from "lucide-react";
 
 // "counters" is replaced by the CLI scaffold or deployment flow with this app's id.
 export const fas = initApp({ appId: "counters" });
@@ -204,10 +205,59 @@ function Dice() {
 }
 
 function GameClock() {
+  const [clocks, setClocks] = useLocalStorage<number[]>(
+    "counters-game-clocks",
+    [1],
+  );
+
+  const addClock = () => {
+    setClocks((currentClocks) =>
+      currentClocks.length >= 6
+        ? currentClocks
+        : [...currentClocks, Date.now() + Math.random()],
+    );
+  };
+
+  const removeClock = (clockId: number) => {
+    setClocks((currentClocks) =>
+      currentClocks.length <= 1
+        ? currentClocks
+        : currentClocks.filter((id) => id !== clockId),
+    );
+  };
+
   return (
     <>
-      <PageHeader title="Game Clock" />
-      <TimerWidget />
+      <PageHeader
+        title="Game Clock"
+        description="Run up to six independent game clocks."
+      />
+      <div className="flex flex-wrap items-center gap-2 mb-4">
+        <Buttons
+          onClick={addClock}
+          label="Add Clock"
+          bgColor="bg-blue-500"
+        />
+        <span className="text-slate-300">{clocks.length} of 6 clocks</span>
+      </div>
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        {clocks.map((clockId, index) => (
+          <div className="rounded-xl border border-slate-700 p-4" key={clockId}>
+            <div className="flex justify-end">
+              <Buttons
+                onClick={() => removeClock(clockId)}
+                label={<Trash size={20} />}
+                bgColor="bg-red-600"
+                disabled={clocks.length <= 1}
+              />
+            </div>
+            <TimerWidget key={clockId} initialName={`Game Clock ${index + 1}`} />
+          </div>
+        ))}
+      </div>
+      {clocks.length >= 6 && (
+        <p className="mt-3 text-sm text-slate-300">Maximum of 6 clocks.</p>
+      )}
     </>
   );
 }
