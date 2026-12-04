@@ -7,12 +7,13 @@ interface ButtonsProps {
   fontSize?: string;
   color?: string;
   customClassName?: string;
+  disabled?: boolean;
 }
 
-export default function Buttons({ onClick, label, bgColor="bg-transparent", fontSize = "text-base", color = "text-white", customClassName }: ButtonsProps) {
-  const buttonsClassName = `my-2 px-3 py-2 ${bgColor} font-semi-bold ${color} ${fontSize} rounded-lg hover:${bgColor}/20 cursor-pointer transition-all duration-200 ease-in-out ${customClassName}`;
+export default function Buttons({ onClick, label, bgColor="bg-transparent", fontSize = "text-base", color = "text-white", customClassName, disabled = false }: ButtonsProps) {
+  const buttonsClassName = `my-2 px-3 py-2 ${bgColor} font-semi-bold ${color} ${fontSize} rounded-lg hover:${bgColor}/30 cursor-pointer transition-all duration-200 ease-in-out disabled:cursor-not-allowed disabled:opacity-50 ${customClassName ?? ""}`;
   return (
-    <button className={buttonsClassName} onClick={onClick}>
+    <button className={buttonsClassName} onClick={onClick} disabled={disabled}>
       {label}
     </button>
   );
