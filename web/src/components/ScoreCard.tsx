@@ -58,57 +58,56 @@ import { useState } from "react";
 import Buttons from "./Buttons";
 
 type ScoreCardProps = {
-  // Define any props you want to pass to the ScoreCard component here
   name: string;
   currentScore: number;
-  deletePlayer: (name: string) => void;
+  deletePlayer: () => void;
+  onChange: (name: string, score: number) => void;
 };
 
-export default function ScoreCard({ name, currentScore, deletePlayer }: ScoreCardProps) {
+export default function ScoreCard({
+  name,
+  currentScore,
+  deletePlayer,
+  onChange,
+}: ScoreCardProps) {
   const [bgColor] = useState<string>(useColorGenerator);
 
-  const [score, setScore] = useState<number>(currentScore);
-
   const increaseNum = () => {
-    setScore((currentScore) => currentScore + 1);
-  }
+    onChange(name, currentScore + 1);
+  };
 
   const decreaseNum = () => {
-    setScore((currentScore) => currentScore - 1);
-  }
+    if (currentScore === 0) return;
+    onChange(name, currentScore - 1);
+  };
 
   return (
     <>
-      <div className="py-2">
-        <Card
-          style={{
-            backgroundColor: `color-mix(in srgb, ${bgColor}, black 40%`,
-          }}
-        >
-          <div className="flex items-center justify-between">
-            <div className="flex space-x-2">
-              <Buttons onClick={decreaseNum} label="-" bgColor="bg-red-500"/>
-            </div>
-            <div className="flex flex-col items-center text-center space-y-1">
-              <input
-                className="text-lg font-bold text-center text-slate-200"
-                placeholder={name}
-              ></input>
-              <p className="text-3xl text-slate-100">{score}</p>
-            </div>
-            <div className="flex space-x-2">
-              <Buttons onClick={increaseNum} label="+" bgColor="bg-green-500" />
-            </div>
-            <div className="flex space-x-2">
-              <Buttons
-                onClick={() => {deletePlayer(name)}}
-                label={<Trash size={20} />}
-                bgColor="bg-gray-500"
-              />
-            </div>
+      <Card
+        style={{
+          backgroundColor: `color-mix(in srgb, ${bgColor}, black 40%`,
+        }}
+      >
+        <div className="flex items-center justify-between gap-4">
+          <input
+            className="text-xl md:text-2xl font-bold w-40 text-slate-200 bg-slate-100/10 rounded-lg px-3 py-2 focus:outline-none focus:ring-2"
+            value={name}
+            onChange={(event) => onChange(event.target.value, currentScore)}
+          />
+          <p className="text-2xl md:text-3xl text-slate-100 select-none">{currentScore}</p>
+          <div className="flex gap-4 select-none">
+            <Buttons onClick={decreaseNum} label="-" fontSize="text-4xl" />
+            <Buttons onClick={increaseNum} label="+" fontSize="text-4xl" />
           </div>
-        </Card>
-      </div>
+          <Buttons
+            onClick={() => {
+              deletePlayer();
+            }}
+            label={<Trash size={20} />}
+            bgColor="text-white/60"
+          />
+        </div>
+      </Card>
     </>
   );
 }
