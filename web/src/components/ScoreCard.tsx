@@ -56,6 +56,8 @@ import { Trash } from "lucide-react";
 import useColorGenerator from "./useColorGenerator";
 import { useState } from "react";
 import Buttons from "./Buttons";
+import AddScoreModal from "./AddScoreModal";
+import Inputs from "./Inputs";
 
 type ScoreCardProps = {
   name: string;
@@ -71,8 +73,10 @@ export default function ScoreCard({
   onChange,
 }: ScoreCardProps) {
   const [bgColor] = useState<string>(useColorGenerator);
+  const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
 
   const increaseNum = () => {
+    setIsModalOpen(true);
     onChange(name, currentScore + 1);
   };
 
@@ -89,12 +93,17 @@ export default function ScoreCard({
         }}
       >
         <div className="flex items-center justify-between gap-4">
-          <input
-            className="text-xl md:text-2xl font-bold w-40 text-slate-200 bg-slate-100/10 rounded-lg px-3 py-2 focus:outline-none focus:ring-2"
+          <Inputs
+            width="w-40"
+            fontWeight="font-bold"
+            fontSize="text-2xl"
+            backgroundColor="bg-slate-100/10"
             value={name}
             onChange={(event) => onChange(event.target.value, currentScore)}
           />
-          <p className="text-2xl md:text-3xl text-slate-100 select-none">{currentScore}</p>
+          <p className="text-2xl md:text-3xl text-slate-100 select-none">
+            {currentScore}
+          </p>
           <div className="flex gap-4 select-none">
             <Buttons onClick={decreaseNum} label="-" fontSize="text-4xl" />
             <Buttons onClick={increaseNum} label="+" fontSize="text-4xl" />
@@ -107,6 +116,7 @@ export default function ScoreCard({
             bgColor="text-white/60"
           />
         </div>
+        {/* <AddScoreModal open={isModalOpen} onClose={}/> */}
       </Card>
     </>
   );
