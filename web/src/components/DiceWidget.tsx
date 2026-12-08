@@ -24,7 +24,7 @@ export default function DiceWidget() {
 
   return (
     <>
-      <div className="grid grid-cols-2 gap-3 items-center justify-center h-full">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 items-center justify-center h-full">
         <div
           className="flex h-100 items-center justify-center select-none hover:bg-slate-100/10 p-2 rounded-lg cursor-pointer transition-all duration-200 ease-in-out"
           onClick={rollDice}
@@ -40,21 +40,29 @@ export default function DiceWidget() {
             ))}
           </div>
         </div>
-        <div className="flex flex-col items-center justify-center gap-4">
-          <p className="my-3 text-2xl font-bold">Total: </p>
-          <p className="my-3 text-6xl font-bold">{total}</p>
-          <Buttons onClick={addDice} label="Add a Die" bgColor="bg-green-600" />
-          <Buttons
-            onClick={removeDie}
-            label="Remove a Die"
-            bgColor="bg-red-600"
-          />
+        <div className="flex flex-col items-center justify-center gap-2">
+          <div className="flex flex-col">
+            <p className="my-3 text-xl font-bold">Total: </p>
+            <p className="my-3 text-6xl font-bold">{total}</p>
+          </div>
+          <div className="flex lg:flex-col items-center justify-center gap-2">
+            <Buttons
+              onClick={addDice}
+              label="Add a Die"
+              bgColor="bg-green-600"
+            />
+            <Buttons
+              onClick={removeDie}
+              label="Remove a Die"
+              bgColor="bg-red-600"
+            />
+          </div>
           {dice.length >= 4 && (
-            <p className="text-sm text-slate-300">Maximum of 4 dice.</p>
-          )}
-          {dice.length <= 1 && (
-            <p className="text-sm text-slate-300">Minimum of 1 dice.</p>
-          )}
+              <p className="text-sm text-slate-300">Maximum of 4 dice.</p>
+            )}
+            {dice.length <= 1 && (
+              <p className="text-sm text-slate-300">Minimum of 1 dice.</p>
+            )}
         </div>
       </div>
     </>
