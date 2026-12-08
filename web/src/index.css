@@ -86,8 +86,8 @@
   --radius-lg: 1rem;
   --shadow: 0 12px 28px rgba(26, 41, 81, 0.08);
   --shadow-lg: var(--shadow);
-  --font-display: "Fraunces", Georgia, serif;
-  font-family: "Manrope", system-ui, sans-serif;
+  --font-display: Arial, sans-serif;
+  font-family: Arial, sans-serif;
 }
 
 /* Dark mode: the SDK sets data-theme="dark" on <html> when the system is dark
