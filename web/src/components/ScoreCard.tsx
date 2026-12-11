@@ -75,14 +75,16 @@ export default function ScoreCard({
   const [bgColor] = useState<string>(useColorGenerator);
   const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
 
-  const increaseNum = () => {
+  const [scoreDirection, setScoreDirection] = useState<"add" | "subtract">("add");
+
+  const openScoreModal = (direction: "add" | "subtract") => {
+    setScoreDirection(direction);
     setIsModalOpen(true);
-    onChange(name, currentScore + 1);
   };
 
-  const decreaseNum = () => {
-    if (currentScore === 0) return;
-    onChange(name, currentScore - 1);
+  const applyScoreChange = (amount: number) => {
+    const nextScore = currentScore + (scoreDirection === "add" ? amount : -amount);
+    onChange(name, Math.max(0, nextScore));
   };
 
   return (
@@ -104,9 +106,9 @@ export default function ScoreCard({
           <p className="text-2xl md:text-3xl text-slate-100 select-none">
             {currentScore}
           </p>
-          <div className="flex gap-4 select-none">
-            <Buttons onClick={decreaseNum} label="-" fontSize="text-4xl" />
-            <Buttons onClick={increaseNum} label="+" fontSize="text-4xl" />
+          <div className="flex gap-4">
+            <Buttons onClick={() => openScoreModal("subtract")} label="-" fontSize="text-4xl" />
+            <Buttons onClick={() => openScoreModal("add")} label="+" fontSize="text-4xl" />
           </div>
           <Buttons
             onClick={() => {
@@ -116,7 +118,12 @@ export default function ScoreCard({
             bgColor="text-white/60"
           />
         </div>
-        {/* <AddScoreModal open={isModalOpen} onClose={}/> */}
+        <AddScoreModal
+          open={isModalOpen}
+          direction={scoreDirection}
+          onClose={() => setIsModalOpen(false)}
+          onSelect={applyScoreChange}
+        />
       </Card>
     </>
   );

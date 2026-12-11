@@ -1,22 +1,60 @@
 import { Modal } from "@freeappstore/sdk/ui";
-import React from "react";
+import React, { useEffect, useState } from "react";
 import Buttons from "./Buttons";
+import Inputs from "./Inputs";
 
-export default function AddScoreModal({open, onClose}: {open: boolean, onClose: () => void}) {
+type AddScoreModalProps = {
+  open: boolean;
+  onClose: () => void;
+  onSelect: (value: number) => void;
+  direction: "add" | "subtract";
+};
+
+export default function AddScoreModal({ open, onClose, onSelect, direction }: AddScoreModalProps) {
   const scoreOptions = [1, 2, 5, 10];
+  const [customValue, setCustomValue] = useState("");
+
+  useEffect(() => {
+    if (open) setCustomValue("");
+  }, [open]);
+
+  const submitCustomValue = () => {
+    if (!customValue.trim()) return;
+    const value = Number(customValue);
+    if (!Number.isSafeInteger(value) || value <= 0) return;
+    onSelect(value);
+    onClose();
+  };
 
   return (
     <>
-      <Modal open={open} onClose={onClose} title="Score Selection">
-        <div className="flex flex-col gap-4">
+      <Modal open={open} onClose={onClose} title={`Select amount to ${direction}`}>
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
           {scoreOptions.map((score) => (
             <Buttons
               key={score}
-              onClick={() => {}}
-              label={score}
+              onClick={() => { onSelect(score); onClose(); }}
+              label={`${direction === "add" ? "+" : "-"}${score}`}
               bgColor="bg-green-600"
+              fontSize="text-2xl"
             />
           ))}
+        </div>
+        <div className="mt-4 flex flex-col gap-3">
+          <Inputs
+            label="Custom amount"
+            type="number"
+            min="1"
+            step="1"
+            value={customValue}
+            onChange={(event) => setCustomValue(event.target.value)}
+          />
+          <Buttons
+            onClick={submitCustomValue}
+            label={`${direction === "add" ? "Add" : "Subtract"} amount`}
+            bgColor="bg-blue-600"
+            disabled={!customValue.trim() || !Number.isSafeInteger(Number(customValue)) || Number(customValue) <= 0}
+          />
         </div>
       </Modal>
     </>

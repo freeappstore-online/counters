@@ -24,9 +24,9 @@ export default function DiceWidget() {
 
   return (
     <>
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 items-center justify-center h-full">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 items-center justify-center h-full select-none">
         <div
-          className="flex h-100 items-center justify-center select-none hover:bg-slate-100/10 p-2 rounded-lg cursor-pointer transition-all duration-200 ease-in-out"
+          className="flex h-100 items-center justify-center hover:bg-slate-100/10 p-2 rounded-lg cursor-pointer transition-all duration-200 ease-in-out"
           onClick={rollDice}
         >
           <div className="grid h-100 grid-cols-2 place-content-center gap-4">
@@ -40,8 +40,8 @@ export default function DiceWidget() {
             ))}
           </div>
         </div>
-        <div className="flex flex-col items-center justify-center gap-2">
-          <div className="flex flex-col">
+        <div className="flex flex-col items-center justify-center gap-4 ">
+          <div className="flex flex-col items-center">
             <p className="my-3 text-xl font-bold">Total: </p>
             <p className="my-3 text-6xl font-bold">{total}</p>
           </div>

@@ -27,7 +27,7 @@ export default function TasbeehCounterWidget() {
   };
 
   return (
-    <div className="flex flex-col items-center justify-center gap-4 p-4 rounded-xl border border-slate-700">
+    <div className="flex flex-col items-center justify-center gap-4 p-4 rounded-xl bg-slate-800">
       <p>Choose a number to continue</p>
       <div className="flex gap-4 flex-wrap justify-center">
         {TashbeehPredefinedValues.map((value) => (
@@ -35,7 +35,9 @@ export default function TasbeehCounterWidget() {
             key={value}
             onClick={() => setTotalNum(value)}
             label={value}
-            bgColor="bg-slate-600"
+            bgColor="bg-slate-500"
+            customClassName="font-bold"
+            fontSize="text-2xl"
           />
         ))}
       </div>
@@ -54,7 +56,7 @@ export default function TasbeehCounterWidget() {
             cy="18"
             r="16"
             fill="none"
-            className="stroke-current text-gray-200 dark:text-neutral-700"
+            className="stroke-current text-gray-200 dark:text-neutral-500"
             stroke-width="3"
           ></circle>
           {/* Progress Circle */}
@@ -72,10 +74,10 @@ export default function TasbeehCounterWidget() {
 
         {/* Percentage Text */}
         <div className="absolute inset-0 flex flex-col items-center justify-center select-none">
-          <p className="text-2xl md:text-4xl font-bold text-slate-100 select-none">
+          <p className="text-2xl md:text-4xl font-bold text-slate-100">
             <span className="text-blue-600 dark:text-blue-500">{currNum}</span>{" "}
             /{" "}
-            <span className="text-gray-200 dark:text-neutral-700">
+            <span className="text-gray-200 dark:text-neutral-500">
               {TotalNum}
             </span>
           </p>

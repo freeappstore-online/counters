@@ -5,10 +5,13 @@ import ScoreCard from "./components/ScoreCard";
 import Buttons from "./components/Buttons";
 import { useLocalStorage } from "./components/useLocalStorage";
 import DiceWidget from "./components/DiceWidget";
-import TimerWidget from "./components/TimerWidget";
+import TimerWidget, { type SavedClock } from "./components/TimerWidget";
 import TasbeehCounterWidget from "./components/TasbeehCounterWidget";
 import Inputs from "./components/Inputs";
-import ScoreSessions, { type ScorePlayer, type ScoreSession } from "./components/ScoreSessions";
+import ScoreSessions, {
+  type ScorePlayer,
+  type ScoreSession,
+} from "./components/ScoreSessions";
 
 // "counters" is replaced by the CLI scaffold or deployment flow with this app's id.
 export const fas = initApp({ appId: "counters" });
@@ -19,9 +22,9 @@ export const fas = initApp({ appId: "counters" });
 const NAV: NavItem[] = [
   { label: "Home", href: "/", title: "counters" },
   {
-    label: "Score Counter",
+    label: "Tally Counter",
     href: "/score-counter",
-    title: "Score Counter — counters",
+    title: "Tally Counter — counters",
   },
   { label: "Dice", href: "/dice", title: "Dice - counters" },
   { label: "Game Clock", href: "/game-clock", title: "Game Clock - counters" },
@@ -34,10 +37,10 @@ const NAV: NavItem[] = [
 
 const AppFeatures = [
   {
-    label: "Score Counter",
+    label: "Tally Counter",
     description: "Keep track of scores for multiple players.",
     link: "/score-counter",
-    page: <ScoreCounter />,
+    page: <TallyCounter />,
   },
   {
     label: "Dice",
@@ -47,7 +50,7 @@ const AppFeatures = [
   },
   {
     label: "Game Clock",
-    description: "Start, stop, and reset a game clock.",
+    description: "Use a stopwatch or countdown with a reminder when time runs out.",
     link: "/game-clock",
     page: <GameClock />,
   },
@@ -77,12 +80,7 @@ export default function App() {
   };
 
   return (
-    <Shell
-      app={fas}
-      appName={"Tally, tasbeeh & score counters"}
-      nav={NAV}
-      onNavigate={navigate}
-    >
+    <Shell app={fas} appName={"counters"} nav={NAV} onNavigate={navigate}>
       <div className="mx-auto w-full max-w-6xl p-4 sm:p-8">
         {path === "/" ? <Home /> : ""}
         {/* {path === "/about" ? <About /> : ""} */}
@@ -117,7 +115,7 @@ function Home() {
   );
 }
 
-function ScoreCounter() {
+function TallyCounter() {
   const [sessions, setSessions] = useLocalStorage<ScoreSession[]>(
     "counters-score-sessions",
     [],
@@ -137,12 +135,23 @@ function ScoreCounter() {
     const existing = window.localStorage.getItem("counters-score-sessions");
     if (existing === null) {
       try {
-        const players = JSON.parse(window.localStorage.getItem("counters-score-players") || "[]") as ScorePlayer[];
-        const title = JSON.parse(window.localStorage.getItem("counters-score-game-name") || '""') as string;
-        const typeName = JSON.parse(window.localStorage.getItem("counters-score-type-name") || '""') as string;
-        if (players.length > 0 || title || typeName) {
+        const players = JSON.parse(
+          window.localStorage.getItem("counters-score-players") || "[]",
+        ) as ScorePlayer[];
+        const title = JSON.parse(
+          window.localStorage.getItem("counters-score-game-name") || '""',
+        ) as string;
+        if (players.length > 0 || title) {
           const now = Date.now();
-          setSessions([{ id: `legacy-${now}`, title, typeName, players, createdAt: now, updatedAt: now }]);
+          setSessions([
+            {
+              id: `legacy-${now}`,
+              title,
+              players,
+              createdAt: now,
+              updatedAt: now,
+            },
+          ]);
         }
       } catch (error) {
         console.warn("Could not migrate the previous score game:", error);
@@ -151,15 +160,18 @@ function ScoreCounter() {
     setLegacyMigrated(true);
   }, [legacyMigrated, setLegacyMigrated, setSessions]);
 
-  const selectedSession = sessions.find((session) => session.id === selectedId) ?? null;
+  const selectedSession =
+    sessions.find((session) => session.id === selectedId) ?? null;
 
   const updateSelected = (update: (session: ScoreSession) => ScoreSession) => {
     if (!selectedSession) return;
-    setSessions((current) => current.map((session) =>
-      session.id === selectedSession.id
-        ? { ...update(session), updatedAt: Date.now() }
-        : session,
-    ));
+    setSessions((current) =>
+      current.map((session) =>
+        session.id === selectedSession.id
+          ? { ...update(session), updatedAt: Date.now() }
+          : session,
+      ),
+    );
   };
 
   const createSession = () => {
@@ -167,7 +179,6 @@ function ScoreCounter() {
     const session: ScoreSession = {
       id: `${now}-${Math.random().toString(36).slice(2)}`,
       title: `Game ${sessions.length + 1}`,
-      typeName: "",
       players: [],
       createdAt: now,
       updatedAt: now,
@@ -177,8 +188,16 @@ function ScoreCounter() {
   };
 
   const removeSession = (session: ScoreSession) => {
-    if (!window.confirm(`Remove ${session.title || "this game"}? Its history will be kept.`)) return;
-    setHistory((current) => [session, ...current.filter((item) => item.id !== session.id)]);
+    if (
+      !window.confirm(
+        `Remove ${session.title || "this game"}? Its history will be kept.`,
+      )
+    )
+      return;
+    setHistory((current) => [
+      session,
+      ...current.filter((item) => item.id !== session.id),
+    ]);
     setSessions((current) => current.filter((item) => item.id !== session.id));
     if (selectedId === session.id) setSelectedId(null);
   };
@@ -186,11 +205,14 @@ function ScoreCounter() {
   const addPlayers = () => {
     updateSelected((session) => ({
       ...session,
-      players: [...session.players, {
-        id: Date.now() + Math.random(),
-        name: `Player ${session.players.length + 1}`,
-        score: 0,
-      }],
+      players: [
+        ...session.players,
+        {
+          id: Date.now() + Math.random(),
+          name: `Player ${session.players.length + 1}`,
+          score: 0,
+        },
+      ],
     }));
   };
 
@@ -201,48 +223,73 @@ function ScoreCounter() {
     if (!confirmed) return;
     updateSelected((session) => ({
       ...session,
-      players: session.players.filter((player) => player.id !== playerToDelete.id),
+      players: session.players.filter(
+        (player) => player.id !== playerToDelete.id,
+      ),
     }));
   };
 
   const updatePlayer = (updatedPlayer: ScorePlayer) => {
     updateSelected((session) => ({
       ...session,
-      players: session.players.map((player) => player.id === updatedPlayer.id ? updatedPlayer : player),
+      players: session.players.map((player) =>
+        player.id === updatedPlayer.id ? updatedPlayer : player,
+      ),
     }));
   };
 
   return (
     <>
       <PageHeader
-        title="Score Counter"
+        title="Tally Counter"
         description="Keep track of scores for multiple players or items"
       />
       {selectedSession ? (
         <div className="flex flex-col gap-4">
-          <button
-            type="button"
-            className="w-fit text-slate-300 hover:text-white"
-            onClick={() => setSelectedId(null)}
-          >
-            ← All games
-          </button>
-          <div className="flex flex-col gap-4">
-            <Inputs label="Title" value={selectedSession.title} onChange={(event) => updateSelected((session) => ({ ...session, title: event.target.value }))} />
-            <Inputs label="Type of Counter" value={selectedSession.typeName} onChange={(event) => updateSelected((session) => ({ ...session, typeName: event.target.value }))} />
-            <Buttons onClick={addPlayers} label="Add Player" bgColor="bg-blue-500" />
+          <div>
+            <Buttons
+              bgColor="bg-transparent"
+              onClick={() => setSelectedId(null)}
+              label="← All Tallies"
+            />
           </div>
-          <p className="py-2 font-bold uppercase">Current Players:</p>
+
+          <div className="flex flex-col gap-4">
+            <Inputs
+              label="Title"
+              value={selectedSession.title}
+              onChange={(event) =>
+                updateSelected((session) => ({
+                  ...session,
+                  title: event.target.value,
+                }))
+              }
+            />
+            <Buttons
+              onClick={addPlayers}
+              label="Add Player / Item"
+              bgColor="bg-blue-500"
+            />
+          </div>
+          <p className="py-2 font-bold uppercase">Current Players / Items:</p>
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-            {selectedSession.players.length > 0 ? selectedSession.players.map((player) => (
-              <ScoreCard
-                key={player.id}
-                name={player.name}
-                currentScore={player.score}
-                deletePlayer={() => deletePlayer(player)}
-                onChange={(name, score) => updatePlayer({ ...player, name, score })}
-              />
-            )) : <p className="italic text-slate-100">No players / items added yet.</p>}
+            {selectedSession.players.length > 0 ? (
+              selectedSession.players.map((player) => (
+                <ScoreCard
+                  key={player.id}
+                  name={player.name}
+                  currentScore={player.score}
+                  deletePlayer={() => deletePlayer(player)}
+                  onChange={(name, score) =>
+                    updatePlayer({ ...player, name, score })
+                  }
+                />
+              ))
+            ) : (
+              <p className="italic text-slate-100">
+                No players / items added yet. Add Player / Item to continue
+              </p>
+            )}
           </div>
         </div>
       ) : (
@@ -270,49 +317,95 @@ function Dice() {
   );
 }
 
+function formatClockTime(totalSeconds: number) {
+  const hours = Math.floor(totalSeconds / 3600);
+  const minutes = Math.floor((totalSeconds % 3600) / 60);
+  const seconds = totalSeconds % 60;
+  return [hours, minutes, seconds]
+    .map((part) => String(part).padStart(2, "0"))
+    .join(":");
+}
+
 function GameClock() {
-  const [clocks, setClocks] = useLocalStorage<number[]>(
-    "counters-game-clocks",
-    [1],
+  const [savedClocks, setSavedClocks] = useLocalStorage<SavedClock[]>(
+    "counters-game-clocks-v2",
+    [{ id: 1, name: "Game Clock 1", mode: "stopwatch", time: 0, durationInput: "5:00", reminder: "" }],
   );
+  const [showHistory, setShowHistory] = useState(false);
+  const activeClocks = savedClocks.filter((clock) => !clock.removedAt);
+  const removedClocks = savedClocks.filter((clock) => clock.removedAt);
 
   const addClock = () => {
-    setClocks((currentClocks) =>
-      currentClocks.length >= 6
-        ? currentClocks
-        : [...currentClocks, Date.now() + Math.random()],
-    );
+    if (activeClocks.length >= 6) return;
+    const id = Date.now() + Math.random();
+    setSavedClocks((current) => [...current, {
+      id,
+      name: `Game Clock ${activeClocks.length + 1}`,
+      mode: "stopwatch",
+      time: 0,
+      durationInput: "5:00",
+      reminder: "",
+    }]);
   };
 
   const removeClock = (clockId: number) => {
-    setClocks((currentClocks) =>
-      currentClocks.length <= 1
-        ? currentClocks
-        : currentClocks.filter((id) => id !== clockId),
-    );
+    if (activeClocks.length <= 1) return;
+    setSavedClocks((current) => current.map((clock) =>
+      clock.id === clockId ? { ...clock, removedAt: Date.now() } : clock,
+    ));
+  };
+
+  const updateClock = (updatedClock: SavedClock) => {
+    setSavedClocks((current) => current.map((clock) =>
+      clock.id === updatedClock.id ? updatedClock : clock,
+    ));
   };
 
   return (
     <>
       <PageHeader
         title="Game Clock"
-        description="Run up to six independent game clocks."
+        description="Run up to six independent stopwatches or countdowns with reminders."
       />
-      <div className="flex flex-wrap items-center gap-2 mb-4">
-        <Buttons onClick={addClock} label="Add Clock" bgColor="bg-blue-500" />
-        <span className="text-slate-300">{clocks.length} of 6 clocks</span>
+      <div className="mb-4 flex flex-wrap items-center gap-2">
+        <Buttons onClick={addClock} label="Add Clock" bgColor="bg-blue-500" disabled={activeClocks.length >= 6} />
+        <span className="text-slate-300">{activeClocks.length} of 6 clocks</span>
+        <Buttons
+          onClick={() => setShowHistory((shown) => !shown)}
+          label={`Clock History (${removedClocks.length})`}
+          bgColor="bg-slate-700"
+          customClassName="ml-auto"
+        />
       </div>
+      {showHistory && (
+        <section className="mb-4 rounded-xl bg-slate-800 p-4" aria-label="Removed clock history">
+          <h2 className="mb-3 text-lg font-semibold">Removed Clocks</h2>
+          {removedClocks.length ? (
+            <ul className="flex flex-col gap-2">
+              {[...removedClocks].sort((a, b) => (b.removedAt ?? 0) - (a.removedAt ?? 0)).map((clock) => (
+                <li key={clock.id} className="flex flex-wrap justify-between gap-2 rounded bg-slate-700/60 p-3">
+                  <span className="font-medium">{clock.name || "Game Clock"}</span>
+                  <span className="text-slate-300">{clock.mode === "countdown" ? "Countdown" : "Stopwatch"} · {formatClockTime(clock.time)}</span>
+                  <span className="text-sm text-slate-400">Removed {new Date(clock.removedAt!).toLocaleString()}</span>
+                </li>
+              ))}
+            </ul>
+          ) : <p className="text-slate-300">No clocks have been removed.</p>}
+        </section>
+      )}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        {clocks.map((clockId, index) => (
+        {activeClocks.map((clock, index) => (
           <TimerWidget
-            key={clockId}
+            key={clock.id}
             initialName={`Game Clock ${index + 1}`}
-            removeClock={() => removeClock(clockId)}
-            disabled={clocks.length <= 1}
+            savedClock={clock}
+            onClockChange={updateClock}
+            removeClock={() => removeClock(clock.id)}
+            disabled={activeClocks.length <= 1}
           />
         ))}
       </div>
-      {clocks.length >= 6 && (
+      {activeClocks.length >= 6 && (
         <p className="mt-3 text-sm text-slate-300">Maximum of 6 clocks.</p>
       )}
     </>
@@ -322,7 +415,7 @@ function GameClock() {
 function TasbeehCounter() {
   return (
     <>
-      <PageHeader title="Tasbeeh Counter" description="About this app" />
+      <PageHeader title="Tasbeeh Counter" description="Track your repeats on short phrases of remembrance" />
       <TasbeehCounterWidget />
     </>
   );

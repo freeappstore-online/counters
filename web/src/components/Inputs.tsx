@@ -10,6 +10,9 @@ type InputsProps = {
   value?: string;
   onChange?: (event: React.ChangeEvent<HTMLInputElement>) => void;
   label?: string;
+  type?: React.HTMLInputTypeAttribute;
+  min?: string | number;
+  step?: string | number;
 };
 
 export default function Inputs({
@@ -22,14 +25,19 @@ export default function Inputs({
   value,
   label,
   onChange,
+  type = "text",
+  min,
+  step,
 }: InputsProps) {
   const className = `px-4 py-2 ${fontSize} ${fontWeight} ${fontColor} ${textAlign} ${width} ${backgroundColor} rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500`;
   return (
     <div>
       {label && <label className="block mb-1">{label}</label>}
       <input
-        type="text"
-        placeholder="Enter text"
+        type={type}
+        placeholder={type === "number" ? "Enter amount" : "Enter text"}
+        min={min}
+        step={step}
         className={className}
         value={value}
         onChange={onChange}
