@@ -103,7 +103,7 @@ function Home() {
       <div className="grid grid-cols-2 gap-4">
         {AppFeatures.map((feature) => (
           <Card
-            className="hover:bg-slate-300 dark:hover:bg-slate-100 cursor-pointer select-none"
+            className="hover:bg-slate-300 dark:hover:bg-slate-700 cursor-pointer select-none"
             onClick={() => window.location.assign(feature.link)}
           >
             <p className="text-xl font-bold">{feature.label}</p>
@@ -111,6 +111,7 @@ function Home() {
           </Card>
         ))}
       </div>
+      <p className="py-4 text-center text-slate-500 dark:text-slate-300">All inputs are stored locally.</p>
     </>
   );
 }
