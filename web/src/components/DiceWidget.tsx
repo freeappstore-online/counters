@@ -24,12 +24,12 @@ export default function DiceWidget() {
 
   return (
     <>
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 items-center justify-center h-full select-none">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 place-content-center select-none">
         <div
-          className="flex h-100 items-center justify-center hover:bg-slate-100/10 p-2 rounded-lg cursor-pointer transition-all duration-200 ease-in-out"
+          className="flex h-60 md:h-100 items-center justify-center hover:bg-slate-800/10 dark:hover:bg-slate-100/10 p-2 rounded-lg cursor-pointer transition-all duration-200 ease-in-out"
           onClick={rollDice}
         >
-          <div className="grid h-100 grid-cols-2 place-content-center gap-4">
+          <div className="flex flex-wrap items-center justify-center w-60 gap-4">
             {dice.map((value, index) => (
               <div
                 className="flex items-center justify-center m-2 w-20 h-20 text-4xl font-semibold border rounded-lg"
@@ -45,24 +45,28 @@ export default function DiceWidget() {
             <p className="my-3 text-xl font-bold">Total: </p>
             <p className="my-3 text-6xl font-bold">{total}</p>
           </div>
-          <div className="flex lg:flex-col items-center justify-center gap-2">
+          <div className="flex flex-col items-center justify-center gap-4">
             <Buttons
               onClick={addDice}
               label="Add a Die"
-              bgColor="bg-green-600"
+              variable="success"
+              customClassName="w-full md:w-40"
+              fontSize="text-xl"
             />
             <Buttons
               onClick={removeDie}
               label="Remove a Die"
-              bgColor="bg-red-600"
+              variable="error"
+              fontSize="text-xl"
+              customClassName="w-full md:w-40"
             />
           </div>
-          {dice.length >= 4 && (
-              <p className="text-sm text-slate-300">Maximum of 4 dice.</p>
-            )}
-            {dice.length <= 1 && (
-              <p className="text-sm text-slate-300">Minimum of 1 dice.</p>
-            )}
+          <div className="h-20">
+            <p className="text-sm text-slate-500 dark:text-slate-300">
+              {dice.length >= 4 && "Maximum of 4 dice."}
+              {dice.length <= 1 && "Minimum of 1 dice."}
+            </p>
+          </div>
         </div>
       </div>
     </>

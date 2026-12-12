@@ -75,7 +75,9 @@ export default function ScoreCard({
   const [bgColor] = useState<string>(useColorGenerator);
   const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
 
-  const [scoreDirection, setScoreDirection] = useState<"add" | "subtract">("add");
+  const [scoreDirection, setScoreDirection] = useState<"add" | "subtract">(
+    "add",
+  );
 
   const openScoreModal = (direction: "add" | "subtract") => {
     setScoreDirection(direction);
@@ -83,7 +85,8 @@ export default function ScoreCard({
   };
 
   const applyScoreChange = (amount: number) => {
-    const nextScore = currentScore + (scoreDirection === "add" ? amount : -amount);
+    const nextScore =
+      currentScore + (scoreDirection === "add" ? amount : -amount);
     onChange(name, Math.max(0, nextScore));
   };
 
@@ -99,7 +102,7 @@ export default function ScoreCard({
             width="w-40"
             fontWeight="font-bold"
             fontSize="text-2xl"
-            backgroundColor="bg-slate-100/10"
+            customStyle="text-white border-0 bg-slate-100/10"
             value={name}
             onChange={(event) => onChange(event.target.value, currentScore)}
           />
@@ -107,15 +110,28 @@ export default function ScoreCard({
             {currentScore}
           </p>
           <div className="flex gap-4">
-            <Buttons onClick={() => openScoreModal("subtract")} label="-" fontSize="text-4xl" />
-            <Buttons onClick={() => openScoreModal("add")} label="+" fontSize="text-4xl" />
+            <Buttons
+              onClick={() => openScoreModal("subtract")}
+              label="-"
+              fontSize="text-4xl"
+              variable="transparent"
+              customClassName="text-white"
+            />
+            <Buttons
+              onClick={() => openScoreModal("add")}
+              label="+"
+              fontSize="text-4xl"
+              variable="transparent"
+              customClassName="text-white"
+            />
           </div>
           <Buttons
+            variable="transparent"
+            customClassName="text-white"
             onClick={() => {
               deletePlayer();
             }}
             label={<Trash size={20} />}
-            bgColor="text-white/60"
           />
         </div>
         <AddScoreModal

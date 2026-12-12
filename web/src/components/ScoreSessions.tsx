@@ -33,7 +33,7 @@ function SessionCard({
   onDelete?: () => void;
 }) {
   return (
-    <Card className="bg-slate-800 cusors-pointer hover:bg-slate-700 transition-all duration-200 ease-in-out">
+    <Card className="cusors-pointer transition-all duration-200 ease-in-out">
       <div className="flex items-start justify-between gap-3">
         <button
           type="button"
@@ -42,25 +42,23 @@ function SessionCard({
           disabled={archived}
         >
           <p className="truncate text-xl font-bold">{session.title || "Untitled Tally"}</p>
-          <p className="mt-1 text-sm text-slate-300">
+          <p className="mt-1 text-sm text-slate-800 dark:text-slate-300">
             {session.players.length} {session.players.length === 1 ? "" : "players / items"}
           </p>
           <p className="mt-3 text-sm text-slate-400">
             {session.players.slice(0, 3).map((player) => `${player.name}: ${player.score}`).join(" · ") || "No counts yet"}
             {session.players.length > 3 ? ` · +${session.players.length - 3} more` : ""}
           </p>
-          {archived && <p className="mt-2 text-xs text-amber-300">Removed Tally</p>}
+          {archived && <p className="mt-2 text-xs text-amber-500 dark:text-amber-300">Removed Tally</p>}
         </button>
         {onDelete && (
-          <button
-            type="button"
-            className="rounded p-2 text-slate-400 hover:bg-white/10 hover:text-white"
+          <Buttons
+            variable="transparent"
             aria-label={`Remove ${session.title || "Untitled Tally"}`}
             title="Remove game (history is kept)"
             onClick={onDelete}
-          >
-            <Trash2 size={18} />
-          </button>
+            label={<Trash2 size={18} />}
+          />
         )}
       </div>
     </Card>
@@ -84,7 +82,7 @@ export default function ScoreSessions({
       )}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-lg font-semibold">Active Tallies</p>
-        <Buttons onClick={onCreate} label={<span className="flex items-center gap-2"><Plus size={18} /> New game / session</span>} bgColor="bg-blue-500" />
+        <Buttons onClick={onCreate} label={<span className="flex items-center gap-2"><Plus size={18} /> New game / session</span>} variable="primary" />
       </div>
       {sessions.length ? (
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">

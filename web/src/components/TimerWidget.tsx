@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import Buttons from "./Buttons";
 import { Trash } from "lucide-react";
 import Inputs from "./Inputs";
+import { Card } from "@freeappstore/sdk/ui";
 
 type TimerWidgetProps = {
   initialName?: string;
@@ -40,7 +41,6 @@ export default function TimerWidget({
   const [name, setName] = useState(savedClock?.name ?? initialName);
   const [mode, setMode] = useState<"stopwatch" | "countdown">(savedClock?.mode ?? "stopwatch");
   const [durationInput, setDurationInput] = useState(savedClock?.durationInput ?? "5:00");
-  const [reminder, setReminder] = useState(savedClock?.reminder ?? "");
   const [reminderMessage, setReminderMessage] = useState("");
 
   useEffect(() => {
@@ -52,7 +52,6 @@ export default function TimerWidget({
           if (current <= 1) {
             window.clearInterval(timer);
             setIsRunning(false);
-            setReminderMessage(reminder || `${name || "Timer"} is complete.`);
             return 0;
           }
           return current - 1;
@@ -63,12 +62,12 @@ export default function TimerWidget({
     }, 1000);
 
     return () => window.clearInterval(timer);
-  }, [isRunning, mode, name, reminder]);
+  }, [isRunning, mode, name]);
 
   useEffect(() => {
     if (!savedClock || !onClockChange) return;
-    onClockChange({ ...savedClock, name, mode, time, durationInput, reminder });
-  }, [name, mode, time, durationInput, reminder]);
+    onClockChange({ ...savedClock, name, mode, time, durationInput });
+  }, [name, mode, time, durationInput]);
 
   const parseDuration = (value: string) => {
     const parts = value.trim().split(":");
@@ -105,12 +104,12 @@ export default function TimerWidget({
   };
 
   return (
-    <div className="rounded-xl bg-slate-800 p-4 shadow-lg shadow-slate-100/50">
+    <Card className="rounded-xl p-4 shadow-lg shadow-slate-100/50">
       <div className="relative flex flex-col items-center justify-center gap-3">
         <Buttons
           onClick={() => removeClock?.()}
           label={<Trash size={20} />}
-          bgColor="bg-transparent"
+          variable="transparent"
           disabled={disabled}
           customClassName="absolute top-0 right-0"
         />
@@ -119,18 +118,17 @@ export default function TimerWidget({
           textAlign="text-center"
           fontWeight="font-bold"
           fontSize="text-2xl"
-          backgroundColor="bg-slate-100/10"
           value={name}
           onChange={(event) => setName(event.target.value)}
         />
 
         <div className="flex gap-2" role="group" aria-label="Clock mode">
-          <Buttons onClick={() => changeMode("stopwatch")} label="Stopwatch" bgColor={mode === "stopwatch" ? "bg-blue-600" : "bg-gray-700/50"} />
-          <Buttons onClick={() => changeMode("countdown")} label="Countdown" bgColor={mode === "countdown" ? "bg-blue-600" : "bg-gray-700/50"} />
+          <Buttons onClick={() => changeMode("stopwatch")} label="Stopwatch" variable={mode === "stopwatch" ? "primary" : "secondary"} />
+          <Buttons onClick={() => changeMode("countdown")} label="Countdown" variable={mode === "countdown" ? "primary" : "secondary"} />
         </div>
 
         {mode === "countdown" && (
-          <div className="w-full max-w-sm flex flex-col gap-3">
+          <div className="w-60 max-w-sm flex flex-col gap-3">
             <Inputs
               label="Duration (MM:SS or HH:MM:SS)"
               value={durationInput}
@@ -138,11 +136,6 @@ export default function TimerWidget({
                 setDurationInput(event.target.value);
                 if (!isRunning) setTime(parseDuration(event.target.value) ?? 0);
               }}
-            />
-            <Inputs
-              label="Reminder message"
-              value={reminder}
-              onChange={(event) => setReminder(event.target.value)}
             />
           </div>
         )}
@@ -154,7 +147,7 @@ export default function TimerWidget({
         <div className="flex gap-4">
           <Buttons
             customClassName="w-24"
-            bgColor={isRunning ? "bg-red-500" : "bg-green-600"}
+            variable={isRunning ? "error" : "success"}
             onClick={() => isRunning ? setIsRunning(false) : startClock()}
             label={isRunning ? "Stop" : "Start"}
           />
@@ -170,6 +163,6 @@ export default function TimerWidget({
           </p>
         )}
       </div>
-    </div>
+    </Card>
   );
 }

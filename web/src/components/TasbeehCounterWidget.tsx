@@ -1,5 +1,6 @@
 import React from "react";
 import Buttons from "./Buttons";
+import { Card } from "@freeappstore/sdk/ui";
 
 const TashbeehPredefinedValues = [33, 99, 100, 1000];
 
@@ -27,7 +28,7 @@ export default function TasbeehCounterWidget() {
   };
 
   return (
-    <div className="flex flex-col items-center justify-center gap-4 p-4 rounded-xl bg-slate-800">
+    <Card className="flex flex-col items-center justify-center gap-4 p-4 rounded-xl">
       <p>Choose a number to continue</p>
       <div className="flex gap-4 flex-wrap justify-center">
         {TashbeehPredefinedValues.map((value) => (
@@ -35,18 +36,18 @@ export default function TasbeehCounterWidget() {
             key={value}
             onClick={() => setTotalNum(value)}
             label={value}
-            bgColor="bg-slate-500"
+            variable="primary"
             customClassName="font-bold"
             fontSize="text-2xl"
           />
         ))}
       </div>
       <div
-        className="relative size-100 cursor-pointer"
+        className="relative size-80 cursor-pointer"
         onClick={() => setCurrNum(currNum + 1)}
       >
         <svg
-          className="size-full -rotate-90"
+          className="size-80 -rotate-90"
           viewBox="0 0 36 36"
           xmlns="http://w3.org"
         >
@@ -71,23 +72,23 @@ export default function TasbeehCounterWidget() {
             stroke-linecap="round"
           ></circle>
         </svg>
-
         {/* Percentage Text */}
-        <div className="absolute inset-0 flex flex-col items-center justify-center select-none">
-          <p className="text-2xl md:text-4xl font-bold text-slate-100">
+        <div className="absolute translate-x-20 inset-0 flex flex-col items-center justify-center w-40 select-none">
+          <p className="text-center text-2xl md:text-4xl font-bold text-slate-100">
             <span className="text-blue-600 dark:text-blue-500">{currNum}</span>{" "}
             /{" "}
             <span className="text-gray-200 dark:text-neutral-500">
               {TotalNum}
             </span>
           </p>
-          <p>Press here to move to the next one</p>
+          <p className="text-center ">Press here to move to the next one</p>
         </div>
       </div>
       <div className="flex flex-col gap-4 items-center justify-center">
         <p>Cycles Completed: {cycleCompleted}</p>
-        <Buttons onClick={resetAll} label="Reset All" bgColor="bg-red-500" />
+        <Buttons onClick={() => setCurrNum(currNum - 1)} label="-1" variable="secondary" fontSize="text-2xl" customClassName="w-30"/>
+        <Buttons onClick={resetAll} label="Reset All" variable="error" customClassName="w-30" />
       </div>
-    </div>
+    </Card>
   );
 }

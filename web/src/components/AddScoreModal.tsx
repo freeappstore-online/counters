@@ -35,7 +35,7 @@ export default function AddScoreModal({ open, onClose, onSelect, direction }: Ad
               key={score}
               onClick={() => { onSelect(score); onClose(); }}
               label={`${direction === "add" ? "+" : "-"}${score}`}
-              bgColor="bg-green-600"
+              variable="success"
               fontSize="text-2xl"
             />
           ))}
@@ -52,7 +52,7 @@ export default function AddScoreModal({ open, onClose, onSelect, direction }: Ad
           <Buttons
             onClick={submitCustomValue}
             label={`${direction === "add" ? "Add" : "Subtract"} amount`}
-            bgColor="bg-blue-600"
+            variable="primary"
             disabled={!customValue.trim() || !Number.isSafeInteger(Number(customValue)) || Number(customValue) <= 0}
           />
         </div>

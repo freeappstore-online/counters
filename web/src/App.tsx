@@ -103,11 +103,11 @@ function Home() {
       <div className="grid grid-cols-2 gap-4">
         {AppFeatures.map((feature) => (
           <Card
-            className="bg-slate-800 hover:bg-slate-800/50 cursor-pointer select-none"
+            className="cursor-pointer select-none"
             onClick={() => window.location.assign(feature.link)}
           >
             <p className="text-xl font-bold">{feature.label}</p>
-            <p className="text-slate-300">{feature.description}</p>
+            <p className="text-slate-500 dark:text-slate-300">{feature.description}</p>
           </Card>
         ))}
       </div>
@@ -248,7 +248,7 @@ function TallyCounter() {
         <div className="flex flex-col gap-4">
           <div>
             <Buttons
-              bgColor="bg-transparent"
+              variable="secondary"
               onClick={() => setSelectedId(null)}
               label="← All Tallies"
             />
@@ -268,7 +268,7 @@ function TallyCounter() {
             <Buttons
               onClick={addPlayers}
               label="Add Player / Item"
-              bgColor="bg-blue-500"
+              variable="primary"
             />
           </div>
           <p className="py-2 font-bold uppercase">Current Players / Items:</p>
@@ -367,14 +367,14 @@ function GameClock() {
         title="Game Clock"
         description="Run up to six independent stopwatches or countdowns with reminders."
       />
-      <div className="mb-4 flex flex-wrap items-center gap-2">
-        <Buttons onClick={addClock} label="Add Clock" bgColor="bg-blue-500" disabled={activeClocks.length >= 6} />
-        <span className="text-slate-300">{activeClocks.length} of 6 clocks</span>
+      <div className="mb-4 flex flex-wrap items-center gap-4">
+        <Buttons onClick={addClock} label="Add Clock" variable="primary" disabled={activeClocks.length >= 6} />
+        <span className="text-slate-800 dark:text-slate-300">{activeClocks.length} of 6 clocks</span>
         <Buttons
           onClick={() => setShowHistory((shown) => !shown)}
           label={`Clock History (${removedClocks.length})`}
-          bgColor="bg-slate-700"
-          customClassName="ml-auto"
+          variable="secondary"
+          customClassName="md:ml-auto"
         />
       </div>
       {showHistory && (

@@ -3,17 +3,46 @@ import React from "react";
 interface ButtonsProps {
   onClick: () => void;
   label: string | React.ReactNode;
-  bgColor?: string;
+  variable?: keyof typeof buttonsVariableMap;
   fontSize?: string;
   color?: string;
   customClassName?: string;
   disabled?: boolean;
+  title?: string;
 }
 
-export default function Buttons({ onClick, label, bgColor="bg-transparent", fontSize = "text-base", color = "text-white", customClassName, disabled = false }: ButtonsProps) {
-  const buttonsClassName = `px-3 py-2 ${bgColor} font-semi-bold ${color} ${fontSize} rounded-lg hover:${bgColor}/30 cursor-pointer select-none transition-all duration-200 ease-in-out disabled:cursor-not-allowed disabled:opacity-50 ${customClassName ?? ""}`;
+const buttonsVariableMap = {
+  primary:
+    "bg-slate-900 enabled:hover:bg-slate-800 dark:bg-slate-100 enabled:dark:hover:bg-slate-200 text-white dark:text-slate-900",
+  secondary:
+    "bg-slate-100 enabled:hover:bg-slate-200 dark:bg-slate-800 enabled:dark:hover:bg-slate-700 text-slate-900 dark:text-slate-100",
+  success:
+    "bg-emerald-600 enabled:hover:bg-emerald-700 dark:bg-emerald-500 enabled:dark:hover:bg-emerald-400 text-white dark:text-slate-950",
+  warning:
+    "bg-amber-400 enabled:hover:bg-amber-500 dark:bg-amber-400 enabled:dark:hover:bg-amber-300 text-slate-950",
+  error:
+    "bg-rose-600 enabled:hover:bg-rose-700 dark:bg-rose-500 enabled:dark:hover:bg-rose-400 text-white",
+  transparent:
+    "bg-transparent enabled:hover:bg-slate-300 enabled:dark:hover:slate-100 dark:text-white",
+};
+
+export default function Buttons({
+  title,
+  onClick,
+  label,
+  variable = "primary",
+  fontSize = "text-base",
+  customClassName,
+  disabled = false,
+}: ButtonsProps) {
+  const buttonsClassName = `px-4 py-2 ${buttonsVariableMap[variable]} font-semi-bold ${fontSize} rounded-lg cursor-pointer select-none transition-all duration-200 ease-in-out disabled:cursor-not-allowed disabled:opacity-50 ${customClassName ?? ""}`;
   return (
-    <button className={buttonsClassName} onClick={onClick} disabled={disabled}>
+    <button
+      className={buttonsClassName}
+      onClick={onClick}
+      disabled={disabled}
+      title={title}
+    >
       {label}
     </button>
   );
