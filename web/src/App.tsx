@@ -99,11 +99,11 @@ function Home() {
         title={"Welcome to Tally, tasbeeh & score counters"}
         description="A place for all your counting needs. Keep track of scores, tally numbers, and even roll a dice!"
       />
-      <p className="text-3xl py-2">Quick Menu</p>
+      <p className="text-xl py-2">Quick Menu</p>
       <div className="grid grid-cols-2 gap-4">
         {AppFeatures.map((feature) => (
           <Card
-            className="cursor-pointer select-none"
+            className="hover:bg-slate-300 dark:hover:bg-slate-100 cursor-pointer select-none"
             onClick={() => window.location.assign(feature.link)}
           >
             <p className="text-xl font-bold">{feature.label}</p>

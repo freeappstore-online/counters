@@ -38,6 +38,8 @@ export default function TimerWidget({
 }: TimerWidgetProps) {
   const [time, setTime] = useState(savedClock?.time ?? 0);
   const [isRunning, setIsRunning] = useState(false);
+  const [hasCompleted, setHasCompleted] = useState(false);
+  const [hasStarted, setHasStarted] = useState(false);
   const [name, setName] = useState(savedClock?.name ?? initialName);
   const [mode, setMode] = useState<"stopwatch" | "countdown">(savedClock?.mode ?? "stopwatch");
   const [durationInput, setDurationInput] = useState(savedClock?.durationInput ?? "5:00");
@@ -52,6 +54,7 @@ export default function TimerWidget({
           if (current <= 1) {
             window.clearInterval(timer);
             setIsRunning(false);
+            setHasCompleted(true);
             return 0;
           }
           return current - 1;
@@ -77,6 +80,11 @@ export default function TimerWidget({
   };
 
   const startClock = () => {
+    if (hasCompleted) {
+      setHasCompleted(false);
+      setHasStarted(false);
+      return;
+    }
     setReminderMessage("");
     if (mode === "countdown") {
       const duration = parseDuration(durationInput);
@@ -86,17 +94,22 @@ export default function TimerWidget({
       }
       if (time <= 0) setTime(duration);
     }
+    setHasStarted(true);
     setIsRunning(true);
   };
 
   const resetClock = () => {
     setIsRunning(false);
+    setHasCompleted(false);
+    setHasStarted(false);
     setTime(mode === "countdown" ? parseDuration(durationInput) ?? 0 : 0);
     setReminderMessage("");
   };
 
   const changeMode = (nextMode: "stopwatch" | "countdown") => {
     setIsRunning(false);
+    setHasCompleted(false);
+    setHasStarted(false);
     setMode(nextMode);
     setReminderMessage("");
     if (nextMode === "stopwatch") setTime(0);
@@ -131,25 +144,29 @@ export default function TimerWidget({
           <div className="w-60 max-w-sm flex flex-col gap-3">
             <Inputs
               label="Duration (MM:SS or HH:MM:SS)"
+              textAlign="text-center"
               value={durationInput}
               onChange={(event) => {
                 setDurationInput(event.target.value);
-                if (!isRunning) setTime(parseDuration(event.target.value) ?? 0);
+                if (!isRunning) {
+                  setTime(parseDuration(event.target.value) ?? 0);
+                  setHasStarted(false);
+                }
               }}
             />
           </div>
         )}
 
-        <div className="m-2 flex h-20 w-60 items-center justify-center rounded-lg border-2 text-center text-4xl font-semibold">
+        <div className={`m-2 flex h-20 w-60 items-center justify-center rounded-lg border-2 text-center text-4xl font-semibold ${hasCompleted ? "border-red-500" : "border-slate-500"}`}>
           <p role="timer" aria-live="off">{formatTime(time)}</p>
         </div>
 
         <div className="flex gap-4">
           <Buttons
             customClassName="w-24"
-            variable={isRunning ? "error" : "success"}
+            variable={isRunning || hasCompleted ? "error" : "success"}
             onClick={() => isRunning ? setIsRunning(false) : startClock()}
-            label={isRunning ? "Stop" : "Start"}
+            label={isRunning || hasCompleted ? "Stop" : (mode === "countdown" ? hasStarted : time > 0) ? "Resume" : "Start"}
           />
           <Buttons
             customClassName="w-24"

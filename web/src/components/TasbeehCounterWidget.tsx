@@ -73,21 +73,34 @@ export default function TasbeehCounterWidget() {
           ></circle>
         </svg>
         {/* Percentage Text */}
-        <div className="absolute translate-x-20 inset-0 flex flex-col items-center justify-center w-40 select-none">
-          <p className="text-center text-2xl md:text-4xl font-bold text-slate-100">
+        <div className="absolute translate-x-20 inset-0 flex flex-col items-center justify-center w-40 select-none gap-2">
+          <p className="text-center text-4xl font-bold text-slate-100">
             <span className="text-blue-600 dark:text-blue-500">{currNum}</span>{" "}
             /{" "}
             <span className="text-gray-200 dark:text-neutral-500">
               {TotalNum}
             </span>
           </p>
-          <p className="text-center ">Press here to move to the next one</p>
+          <p className="text-center ">Press here to move to the next one.</p>
+          <p>
+            Cycles: <span className="font-bold">{cycleCompleted}</span>
+          </p>
         </div>
       </div>
       <div className="flex flex-col gap-4 items-center justify-center">
-        <p>Cycles Completed: {cycleCompleted}</p>
-        <Buttons onClick={() => setCurrNum(currNum - 1)} label="-1" variable="secondary" fontSize="text-2xl" customClassName="w-30"/>
-        <Buttons onClick={resetAll} label="Reset All" variable="error" customClassName="w-30" />
+        <Buttons
+          onClick={() => setCurrNum(currNum - 1)}
+          label="-1"
+          variable="secondary"
+          fontSize="text-2xl"
+          customClassName="w-30"
+        />
+        <Buttons
+          onClick={resetAll}
+          label="Reset All"
+          variable="error"
+          customClassName="w-30"
+        />
       </div>
     </Card>
   );
