@@ -35,7 +35,7 @@ export default function AddScoreModal({ open, onClose, onSelect, direction }: Ad
               key={score}
               onClick={() => { onSelect(score); onClose(); }}
               label={`${direction === "add" ? "+" : "-"}${score}`}
-              variable="success"
+              variable={`${direction === "add" ? "success" : "error"}`}
               fontSize="text-2xl"
             />
           ))}

@@ -24,7 +24,7 @@ const buttonsVariableMap = {
   error:
     "bg-rose-600 enabled:hover:bg-rose-700 dark:bg-rose-500 enabled:dark:hover:bg-rose-400 text-white",
   transparent:
-    "bg-transparent enabled:hover:bg-slate-300 enabled:dark:hover:slate-100 dark:text-white",
+    "bg-transparent enabled:hover:bg-slate-600/90 enabled:dark:hover:bg-slate-100/90 dark:text-white enabled:dark:hover:text-black",
 };
 
 export default function Buttons({

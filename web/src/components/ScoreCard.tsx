@@ -97,7 +97,7 @@ export default function ScoreCard({
           backgroundColor: `color-mix(in srgb, ${bgColor}, black 40%`,
         }}
       >
-        <div className="flex flex-col md:flex-row items-center justify-between gap-2">
+        <div className="flex flex-col md:flex-row items-center justify-between gap-4">
           <div className="w-full flex items-center justify-between gap-2">
             <Inputs
               width="w-30 md:w-40"
