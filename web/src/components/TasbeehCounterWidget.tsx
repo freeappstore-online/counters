@@ -1,99 +1,144 @@
 import React from "react";
 import Buttons from "./Buttons";
 import { Card } from "@freeappstore/sdk/ui";
+import Inputs from "./Inputs";
+import { useLocalStorage } from "./useLocalStorage";
 
 const TashbeehPredefinedValues = [33, 99, 100, 1000];
 
+type TasbeehSession = {
+  current: number;
+  target: number;
+  cycles: number;
+  selectedPreset?: number | null;
+};
+
+const initialSession: TasbeehSession = { current: 0, target: 0, cycles: 0 };
+
 export default function TasbeehCounterWidget() {
-  const [currNum, setCurrNum] = React.useState<number>(0);
-  const [TotalNum, setTotalNum] = React.useState<number>(100);
-  const [cycleCompleted, setCycleCompleted] = React.useState<number>(0);
+  const [session, setSession] = useLocalStorage<TasbeehSession>(
+    "counters-tashbeeh-session",
+    initialSession,
+  );
+  const [customValue, setCustomValue] = React.useState("");
+  const { current, target, cycles } = session;
+  const percentage = Math.min((current / target) * 100, 100);
 
-  const convertToPercentage = (currNum / TotalNum) * 100;
+  const chooseTarget = (value: number) => {
+    if (!Number.isSafeInteger(value) || value <= 0) return;
+    setSession((saved) => ({ ...saved, target: value, selectedPreset: value }));
+  };
 
-  // return to zero when a cycle is completed
-  React.useEffect(() => {
-    if (currNum >= TotalNum) {
-      setCurrNum(0);
-      setCycleCompleted(cycleCompleted + 1);
-    }
-  }, [currNum, TotalNum, cycleCompleted]);
+  const customValueEntered = (value: number) => {
+    if (!Number.isSafeInteger(value) || value <= 0) return;
+    setSession((saved) => ({ ...saved, target: value, selectedPreset: null }));
+  };
+
+  const increment = () => {
+    setSession((saved) => {
+      if (saved.current + 1 >= saved.target) {
+        return { ...saved, current: 0, cycles: saved.cycles + 1 };
+      }
+      return { ...saved, current: saved.current + 1 };
+    });
+  };
+
+  const decrement = () =>
+    setSession((saved) => ({
+      ...saved,
+      current: Math.max(0, saved.current - 1),
+    }));
 
   const resetAll = () => {
-    if (confirm("Are you sure you want to reset all?")) {
-      setCurrNum(0);
-      setTotalNum(100);
-      setCycleCompleted(0);
+    if (window.confirm("Are you sure you want to reset all?")) {
+      setSession(initialSession);
+      setCustomValue("");
     }
   };
 
   return (
-    <Card className="flex flex-col items-center justify-center gap-4 p-4 rounded-xl">
+    <Card className="flex flex-col items-center justify-center gap-4 rounded-xl p-4">
       <p>Choose a number to continue</p>
-      <div className="flex gap-4 flex-wrap justify-center">
+      <div className="flex flex-wrap items-center justify-center gap-4">
         {TashbeehPredefinedValues.map((value) => (
           <Buttons
             key={value}
-            onClick={() => setTotalNum(value)}
+            onClick={() => chooseTarget(value)}
             label={value}
-            variable="primary"
-            customClassName="font-bold"
+            variable={session.selectedPreset === value ? "primary" : "secondary"}
+            customClassName={`font-bold ${session.selectedPreset === value ? "ring-2 ring-blue-500 ring-offset-2 dark:ring-offset-slate-900" : ""}`}
             fontSize="text-2xl"
+            ariaPressed={session.selectedPreset === value}
           />
         ))}
+        <Inputs
+          type="number"
+          min={1}
+          step={1}
+          value={customValue}
+          onChange={(event) => {
+            const value = event.target.value;
+            setCustomValue(value);
+            if (value !== "") customValueEntered(Number(value));
+          }}
+          placeholder="Enter custom value"
+          fontSize="text-2xl"
+          width="w-40"
+        />
       </div>
-      <div
-        className="relative size-80 cursor-pointer"
-        onClick={() => setCurrNum(currNum + 1)}
+      <button
+        type="button"
+        className="relative size-80 cursor-pointer rounded-full focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-500"
+        onClick={increment}
+        aria-label={`Tasbeeh count ${current} of ${target}. Press to count.`}
       >
         <svg
           className="size-80 -rotate-90"
           viewBox="0 0 36 36"
-          xmlns="http://w3.org"
+          xmlns="http://www.w3.org/2000/svg"
+          aria-hidden="true"
         >
-          {/* Background Circle */}
           <circle
             cx="18"
             cy="18"
             r="16"
             fill="none"
             className="stroke-current text-gray-200 dark:text-neutral-500"
-            stroke-width="3"
-          ></circle>
-          {/* Progress Circle */}
+            strokeWidth="3"
+          />
           <circle
             cx="18"
             cy="18"
             r="16"
             fill="none"
-            className="stroke-current text-blue-600 dark:text-blue-500 transition-all duration-500"
-            stroke-width="3"
-            stroke-dasharray={`${convertToPercentage} 100`}
-            stroke-linecap="round"
-          ></circle>
+            className="stroke-current text-blue-600 transition-all duration-500 dark:text-blue-500"
+            strokeWidth="3"
+            strokeDasharray={`${percentage} 100`}
+            strokeLinecap="round"
+          />
         </svg>
-        {/* Percentage Text */}
-        <div className="absolute translate-x-20 inset-0 flex flex-col items-center justify-center w-40 select-none gap-2">
+        <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-2 select-none">
           <p className="text-center text-4xl font-bold text-slate-100">
-            <span className="text-blue-600 dark:text-blue-500">{currNum}</span>{" "}
+            <span className="text-blue-600 dark:text-blue-500">{current}</span>{" "}
             /{" "}
-            <span className="text-gray-200 dark:text-neutral-500">
-              {TotalNum}
+            <span className="text-gray-500 dark:text-neutral-300">
+              {target}
             </span>
           </p>
-          <p className="text-center ">Press here to move to the next one.</p>
+          <p className="text-center">Press here to count.</p>
           <p>
-            Cycles: <span className="font-bold">{cycleCompleted}</span>
+            Cycles: <span className="font-bold">{cycles}</span>
           </p>
         </div>
-      </div>
-      <div className="flex flex-col gap-4 items-center justify-center">
+      </button>
+      <div className="flex flex-col items-center justify-center gap-4">
         <Buttons
-          onClick={() => setCurrNum(currNum - 1)}
+          onClick={decrement}
           label="-1"
           variable="secondary"
           fontSize="text-2xl"
           customClassName="w-30"
+          disabled={current === 0}
         />
         <Buttons
           onClick={resetAll}

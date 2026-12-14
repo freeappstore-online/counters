@@ -12,6 +12,7 @@ type InputsProps = {
   min?: string | number;
   step?: string | number;
   customStyle?: string;
+  placeholder?: string;
 };
 
 export default function Inputs({
@@ -26,6 +27,7 @@ export default function Inputs({
   min,
   step,
   customStyle,
+  placeholder,
 }: InputsProps) {
   const inputsStyle = `shadow appearance-none rounded bg-slate-800/10 dark:bg-slate-100/10 py-2 px-3 text-gray-700 dark:text-slate-100 leading-tight focus:outline-none focus:shadow-outline focus:ring-2 focus:ring-blue-500`
   const className = `${inputsStyle} ${fontSize} ${fontWeight} ${textAlign} ${width} ${customStyle}`;
@@ -34,7 +36,7 @@ export default function Inputs({
       {label && <label className="block mb-1">{label}</label>}
       <input
         type={type}
-        placeholder={type === "number" ? "Enter amount" : "Enter text"}
+        placeholder={placeholder ? type === "number" ? "Enter value" : "Enter text" : ""}
         min={min}
         step={step}
         className={className}
