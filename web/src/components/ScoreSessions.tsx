@@ -33,7 +33,7 @@ function SessionCard({
   onDelete?: () => void;
 }) {
   return (
-    <Card className="cusors-pointer transition-all duration-200 ease-in-out">
+    <Card className="cursor-pointer transition-all duration-200 ease-in-out">
       <div className="flex items-start justify-between gap-3">
         <button
           type="button"
@@ -54,7 +54,7 @@ function SessionCard({
         {onDelete && (
           <Buttons
             variable="transparent"
-            aria-label={`Remove ${session.title || "Untitled Tally"}`}
+            ariaLabel={`Remove ${session.title || "Untitled Tally"}`}
             title="Remove game (history is kept)"
             onClick={onDelete}
             label={<Trash2 size={18} />}

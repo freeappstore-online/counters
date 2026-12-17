@@ -10,6 +10,7 @@ interface ButtonsProps {
   disabled?: boolean;
   title?: string;
   ariaPressed?: boolean;
+  ariaLabel?: string;
 }
 
 const buttonsVariableMap = {
@@ -36,6 +37,7 @@ export default function Buttons({
   customClassName,
   disabled = false,
   ariaPressed,
+  ariaLabel,
 }: ButtonsProps) {
   const buttonsClassName = `px-4 py-2 ${buttonsVariableMap[variable]} font-semi-bold ${fontSize} rounded-lg cursor-pointer select-none transition-all duration-200 ease-in-out disabled:cursor-not-allowed disabled:opacity-50 ${customClassName ?? ""}`;
   return (
@@ -45,6 +47,7 @@ export default function Buttons({
       disabled={disabled}
       title={title}
       aria-pressed={ariaPressed}
+      aria-label={ariaLabel}
     >
       {label}
     </button>

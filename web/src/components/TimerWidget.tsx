@@ -119,13 +119,13 @@ export default function TimerWidget({
   return (
     <Card className="rounded-xl p-4 shadow-lg shadow-slate-100/50">
       <div className="relative flex flex-col items-center justify-center gap-3">
-        <Buttons
-          onClick={() => removeClock?.()}
+        {removeClock && <Buttons
+          onClick={removeClock}
           label={<Trash size={20} />}
           variable="transparent"
           disabled={disabled}
           customClassName="absolute top-0 right-0"
-        />
+        />}
         <Inputs
           width="w-60"
           textAlign="text-center"
