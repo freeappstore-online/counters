@@ -107,12 +107,12 @@ export default function ScoreCard({
               value={name}
               onChange={(event) => onChange(event.target.value, currentScore)}
             />
-            <p className="text-3xl text-slate-100 select-none">
+            <p className="text-3xl text-slate-100 font-bold text-shadow-lg select-none md:pr-4">
               {currentScore}
             </p>
           </div>
           <div className="w-full flex items-center justify-between gap-2">
-            <div className="flex gap-4">
+            <div className="flex gap-4 bg-slate-100/20 rounded-full">
               <Buttons
                 onClick={() => openScoreModal("add")}
                 label="+"
@@ -120,7 +120,7 @@ export default function ScoreCard({
                 variable="transparent"
                 customClassName="text-white"
               />
-                            <Buttons
+              <Buttons
                 onClick={() => openScoreModal("subtract")}
                 label="-"
                 fontSize="text-4xl"

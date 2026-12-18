@@ -10,6 +10,10 @@ type TimerWidgetProps = {
   onClockChange?: (clock: SavedClock) => void;
   removeClock?: () => void;
   disabled?: boolean;
+  compact?: boolean;
+  minimized?: boolean;
+  onExpand?: () => void;
+  onMinimize?: () => void;
 };
 
 export type SavedClock = {
@@ -35,6 +39,10 @@ export default function TimerWidget({
   onClockChange,
   removeClock,
   disabled,
+  compact = false,
+  minimized = false,
+  onExpand,
+  onMinimize,
 }: TimerWidgetProps) {
   const [time, setTime] = useState(savedClock?.time ?? 0);
   const [isRunning, setIsRunning] = useState(false);
@@ -44,6 +52,14 @@ export default function TimerWidget({
   const [mode, setMode] = useState<"stopwatch" | "countdown">(savedClock?.mode ?? "stopwatch");
   const [durationInput, setDurationInput] = useState(savedClock?.durationInput ?? "5:00");
   const [reminderMessage, setReminderMessage] = useState("");
+
+  useEffect(() => {
+    if (!savedClock) return;
+    setTime(savedClock.time);
+    setName(savedClock.name);
+    setMode(savedClock.mode);
+    setDurationInput(savedClock.durationInput);
+  }, [savedClock?.id]);
 
   useEffect(() => {
     if (!isRunning) return;
@@ -69,8 +85,14 @@ export default function TimerWidget({
 
   useEffect(() => {
     if (!savedClock || !onClockChange) return;
+    if (
+      savedClock.name === name &&
+      savedClock.mode === mode &&
+      savedClock.time === time &&
+      savedClock.durationInput === durationInput
+    ) return;
     onClockChange({ ...savedClock, name, mode, time, durationInput });
-  }, [name, mode, time, durationInput]);
+  }, [name, mode, time, durationInput, savedClock?.id]);
 
   const parseDuration = (value: string) => {
     const parts = value.trim().split(":");
@@ -98,6 +120,11 @@ export default function TimerWidget({
     setIsRunning(true);
   };
 
+  const toggleClock = () => {
+    if (isRunning) setIsRunning(false);
+    else startClock();
+  };
+
   const resetClock = () => {
     setIsRunning(false);
     setHasCompleted(false);
@@ -117,31 +144,54 @@ export default function TimerWidget({
   };
 
   return (
-    <Card className="rounded-xl p-4 shadow-lg shadow-slate-100/50">
-      <div className="relative flex flex-col items-center justify-center gap-3">
+    <Card className={`rounded-xl shadow-lg shadow-slate-100/50 ${minimized ? "p-2" : compact ? "p-3" : "p-4"}`}>
+      {minimized ? (
+        <div className="flex min-w-0 items-center justify-between gap-2">
+          <div className="min-w-0">
+            <p className="truncate text-xs font-medium text-slate-500 dark:text-slate-400">{name}</p>
+            <p className="text-[10px] font-medium uppercase tracking-wide text-slate-400 dark:text-slate-500">
+              {mode === "countdown" ? `Countdown · ${durationInput}` : "Stopwatch"}
+            </p>
+            <p className={`font-mono text-xl font-semibold tabular-nums ${hasCompleted ? "text-red-600 dark:text-red-400" : ""}`} role="timer" aria-live="off">
+              {formatTime(time)}
+            </p>
+          </div>
+          <div className="flex shrink-0 items-center gap-1">
+            <Buttons
+              customClassName="px-3 py-1.5"
+              fontSize="text-sm"
+              variable={isRunning || hasCompleted ? "error" : "success"}
+              onClick={toggleClock}
+              label={isRunning || hasCompleted ? "Stop" : (mode === "countdown" ? hasStarted : time > 0) ? "Resume" : "Start"}
+            />
+            <Buttons customClassName="px-2 py-1.5" fontSize="text-sm" variable="secondary" onClick={onExpand ?? (() => {})} label="Settings" ariaLabel="Expand clock settings" />
+          </div>
+        </div>
+      ) : <div className={`relative flex min-w-0 flex-col items-center justify-center ${compact ? "gap-2" : "gap-3"}`}>
+        {onMinimize && <Buttons customClassName="absolute right-0 top-0 px-2 py-1.5" fontSize="text-sm" variable="secondary" onClick={onMinimize} label="Minimise" ariaLabel="Minimise clock" />}
         {removeClock && <Buttons
           onClick={removeClock}
           label={<Trash size={20} />}
           variable="transparent"
           disabled={disabled}
-          customClassName="absolute top-0 right-0"
+          customClassName="absolute right-0 top-0"
         />}
         <Inputs
-          width="w-60"
+          width="w-full max-w-60"
           textAlign="text-center"
           fontWeight="font-bold"
-          fontSize="text-2xl"
+          fontSize={compact ? "text-lg" : "text-2xl"}
           value={name}
           onChange={(event) => setName(event.target.value)}
         />
 
-        <div className="flex gap-2" role="group" aria-label="Clock mode">
+        <div className="flex max-w-full flex-wrap justify-center gap-2" role="group" aria-label="Clock mode">
           <Buttons onClick={() => changeMode("stopwatch")} label="Stopwatch" variable={mode === "stopwatch" ? "primary" : "secondary"} />
           <Buttons onClick={() => changeMode("countdown")} label="Countdown" variable={mode === "countdown" ? "primary" : "secondary"} />
         </div>
 
         {mode === "countdown" && (
-          <div className="w-60 max-w-sm flex flex-col gap-3">
+          <div className="flex w-full max-w-60 flex-col gap-3">
             <Inputs
               label="Duration (MM:SS or HH:MM:SS)"
               textAlign="text-center"
@@ -157,15 +207,15 @@ export default function TimerWidget({
           </div>
         )}
 
-        <div className={`m-2 flex h-20 w-60 items-center justify-center rounded-lg border-2 text-center text-4xl font-semibold ${hasCompleted ? "border-red-500" : "border-slate-500"}`}>
+        <div className={`flex w-full max-w-60 items-center justify-center rounded-lg border-2 text-center font-semibold tabular-nums ${compact ? "my-1 h-14 text-2xl" : "m-2 h-20 text-2xl md:text-4xl"} ${hasCompleted ? "border-red-500" : "border-slate-500"}`}>
           <p role="timer" aria-live="off">{formatTime(time)}</p>
         </div>
 
-        <div className="flex gap-4">
+        <div className="flex w-full justify-center gap-3">
           <Buttons
             customClassName="w-24"
             variable={isRunning || hasCompleted ? "error" : "success"}
-            onClick={() => isRunning ? setIsRunning(false) : startClock()}
+            onClick={toggleClock}
             label={isRunning || hasCompleted ? "Stop" : (mode === "countdown" ? hasStarted : time > 0) ? "Resume" : "Start"}
           />
           <Buttons
@@ -179,7 +229,7 @@ export default function TimerWidget({
             {reminderMessage}
           </p>
         )}
-      </div>
+      </div>}
     </Card>
   );
 }

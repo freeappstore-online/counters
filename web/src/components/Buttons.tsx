@@ -38,6 +38,7 @@ export default function Buttons({
   disabled = false,
   ariaPressed,
   ariaLabel,
+  ...rest
 }: ButtonsProps) {
   const buttonsClassName = `px-4 py-2 ${buttonsVariableMap[variable]} font-semi-bold ${fontSize} rounded-lg cursor-pointer select-none transition-all duration-200 ease-in-out disabled:cursor-not-allowed disabled:opacity-50 ${customClassName ?? ""}`;
   return (
@@ -48,6 +49,7 @@ export default function Buttons({
       title={title}
       aria-pressed={ariaPressed}
       aria-label={ariaLabel}
+      {...rest}
     >
       {label}
     </button>
