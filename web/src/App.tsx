@@ -65,9 +65,11 @@ const AppFeatures = [
   },
   {
     label: "Integrated Game Dashboard",
-    description: "Keep a game clock, dice, and score tally together in one locally saved session.",
+    description:
+      "Keep a game clock, dice, and score tally together in one locally saved session.",
     link: "/integrated-game-dashboard",
     page: <IntegratedGameDashboard />,
+    show: false,
   },
 ];
 
@@ -104,23 +106,39 @@ export default function App() {
 function Home() {
   return (
     <>
-      <PageHeader
-        title={"Welcome to Tally, tasbeeh & score counters"}
-        description="A place for all your counting needs. Keep track of scores, tally numbers, and even roll a dice!"
-      />
+      <div className="flex flex-col justify-center items-center w-full md:h-[40vh] text-center gap-4">
+        <p className="text-4xl font-bold">Welcome to <span className="text-success">Counters</span>!</p>
+        <p className="text-xl font-semibold md:w-1/2">
+          An one-stop web app for all counting needs. Keep track of scores,
+          tally numbers, and even roll a dice!
+        </p>
+        <Buttons
+          label="Start an Integrated Game Session"
+          onClick={() => window.location.assign("/integrated-game-dashboard")}
+          variable="success"
+          customClassName="mt-10"
+        />
+        <p className="text-sm text-slate-300">Includes a score board, game clock and dice in a single dashboard</p>
+      </div>
+      <hr className="py-2 text-slate-100/30"></hr>
       <p className="text-xl py-2">Quick Menu</p>
       <div className="grid grid-cols-2 gap-4">
-        {AppFeatures.map((feature) => (
-          <Card
-            className="hover:bg-slate-300 dark:hover:bg-slate-700 cursor-pointer select-none"
-            onClick={() => window.location.assign(feature.link)}
-          >
-            <p className="text-xl font-bold">{feature.label}</p>
-            <p className="text-slate-500 dark:text-slate-300">
-              {feature.description}
-            </p>
-          </Card>
-        ))}
+        {AppFeatures.map(
+          (feature) =>
+            feature.show ?? (
+              <>
+                <Card
+                  className="hover:bg-slate-300 dark:hover:bg-slate-700 cursor-pointer select-none"
+                  onClick={() => window.location.assign(feature.link)}
+                >
+                  <p className="text-xl font-bold">{feature.label}</p>
+                  <p className="text-slate-500 dark:text-slate-300">
+                    {feature.description}
+                  </p>
+                </Card>
+              </>
+            ),
+        )}
       </div>
       <p className="py-4 text-center text-slate-500 dark:text-slate-300">
         All inputs are stored locally.
@@ -412,7 +430,10 @@ function TasbeehCounter() {
 function IntegratedGameDashboard() {
   return (
     <>
-      <PageHeader title="Integrated Game Dashboard" description="Keep a game clock, dice, and score tally together in one locally saved session." />
+      <PageHeader
+        title="Integrated Game Dashboard"
+        description="Keep a game clock, dice, and score tally together in one locally saved session."
+      />
       <IntegratedSession />
     </>
   );
