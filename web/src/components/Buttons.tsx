@@ -15,7 +15,7 @@ interface ButtonsProps {
 
 const buttonsVariableMap = {
   primary:
-    "bg-slate-900 enabled:hover:bg-slate-800 dark:bg-slate-100 enabled:dark:hover:bg-slate-200 text-white dark:text-slate-900",
+    "bg-blue-600 enabled:hover:bg-blue-700 dark:bg-blue-500 enabled:dark:hover:bg-blue-400 text-white dark:text-slate-100",
   secondary:
     "bg-slate-100 enabled:hover:bg-slate-200 dark:bg-slate-800 enabled:dark:hover:bg-slate-700 text-slate-900 dark:text-slate-100",
   success:

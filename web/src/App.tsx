@@ -107,7 +107,7 @@ function Home() {
   return (
     <>
       <div className="flex flex-col justify-center items-center w-full md:h-[40vh] text-center gap-4">
-        <p className="text-4xl font-bold">Welcome to <span className="text-success">Counters</span>!</p>
+        <p className="text-4xl font-bold">Welcome to <span className="text-blue-500">Counters</span>!</p>
         <p className="text-xl font-semibold md:w-1/2">
           An one-stop web app for all counting needs. Keep track of scores,
           tally numbers, and even roll a dice!
@@ -115,7 +115,7 @@ function Home() {
         <Buttons
           label="Start an Integrated Game Session"
           onClick={() => window.location.assign("/integrated-game-dashboard")}
-          variable="success"
+          variable="primary"
           customClassName="mt-10"
         />
         <p className="text-sm text-slate-300">Includes a score board, game clock and dice in a single dashboard</p>
