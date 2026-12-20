@@ -38,6 +38,7 @@ export default function IntegratedSession() {
   const [expandedTool, setExpandedTool] = useState<"clock" | "dice" | null>(
     null,
   );
+  const [runningClockId, setRunningClockId] = useState<number | null>(null);
   const selected =
     sessions.find((session) => session.id === selectedId) ?? null;
   const modalCloseRef = useRef<HTMLButtonElement>(null);
@@ -87,6 +88,8 @@ export default function IntegratedSession() {
   };
 
   const closeExpandedTool = () => setExpandedTool(null);
+  const updateClock = (clock: SavedClock) =>
+    updateSelected((session) => ({ ...session, clock }));
 
   return (
     <section className="mt-8 grid grid-cols-1 gap-4">
@@ -102,14 +105,39 @@ export default function IntegratedSession() {
           <div className="grid min-w-0 grid-cols-1 content-center gap-3 sm:grid-cols-2">
               <TimerWidget
                 compact
-                key={selected.id}
+                key={`${selected.id}-clock-mirror`}
                 savedClock={selected.clock}
-                onClockChange={(clock) =>
-                  updateSelected((session) => ({ ...session, clock }))
-                }
+                isRunning={runningClockId === selected.clock.id}
+                onRunningChange={(running) => setRunningClockId(running ? selected.clock.id : null)}
+                runTimer={false}
                 minimized
                 onExpand={() => setExpandedTool("clock")}
               />
+              <div
+                className={expandedTool === "clock" ? "fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-3 sm:p-6" : "hidden"}
+                onMouseDown={(event) => {
+                  if (expandedTool === "clock" && event.target === event.currentTarget) closeExpandedTool();
+                }}
+              >
+                <div className={expandedTool === "clock" ? "max-h-[90dvh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-slate-200 bg-white p-4 shadow-2xl dark:border-slate-700 dark:bg-slate-900 sm:p-6" : ""}>
+                  {expandedTool === "clock" && (
+                    <div className="mb-4 flex items-center justify-between gap-3">
+                      <h2 className="text-xl font-bold">Game Clock</h2>
+                      <Buttons onClick={closeExpandedTool} label="Close" variable="transparent" />
+                    </div>
+                  )}
+                  <TimerWidget
+                    compact
+                    key={selected.id}
+                    savedClock={selected.clock}
+                    onClockChange={updateClock}
+                    isRunning={runningClockId === selected.clock.id}
+                    onRunningChange={(running) => setRunningClockId(running ? selected.clock.id : null)}
+                    minimized={false}
+                    onMinimize={closeExpandedTool}
+                  />
+                </div>
+              </div>
               <DiceWidget
                 compact
                 key={`${selected.id}-dice`}
@@ -136,7 +164,7 @@ export default function IntegratedSession() {
             </div>
           </div>
 
-          {expandedTool && (
+          {expandedTool === "dice" && (
             <div
               className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-3 sm:p-6"
               onMouseDown={(event) => {
@@ -150,9 +178,7 @@ export default function IntegratedSession() {
                 className="max-h-[90dvh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-slate-200 bg-white p-4 shadow-2xl dark:border-slate-700 dark:bg-slate-900 sm:p-6"
               >
                 <div className="mb-4 flex items-center justify-between gap-3">
-                  <h2 id="integrated-tool-title" className="text-xl font-bold">
-                    {expandedTool === "clock" ? "Game Clock" : "Dice"}
-                  </h2>
+                  <h2 id="integrated-tool-title" className="text-xl font-bold">Dice</h2>
                   <Buttons
                     onClick={closeExpandedTool}
                     label="Close"
@@ -160,17 +186,7 @@ export default function IntegratedSession() {
                     // ref={modalCloseRef}
                     />
                 </div>
-                {expandedTool === "clock" ? (
-                  <TimerWidget
-                    compact
-                    key={`${selected.id}-clock-settings`}
-                    savedClock={selected.clock}
-                    onClockChange={(clock) =>
-                      updateSelected((session) => ({ ...session, clock }))
-                    }
-                    onMinimize={closeExpandedTool}
-                  />
-                ) : (
+                {(
                   <DiceWidget
                     key={`${selected.id}-dice-settings`}
                     dice={selected.dice}
