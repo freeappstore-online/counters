@@ -6,8 +6,15 @@ import TimerWidget, { type SavedClock } from "./TimerWidget";
 import DiceWidget from "./DiceWidget";
 import { type ScoreSession } from "./ScoreSessions";
 import { useLocalStorage } from "./useLocalStorage";
+import { GAME_TIME_PRESETS } from "../constant/TimePresets";
 
-type IntegratedRecord = ScoreSession & { clock: SavedClock; dice: number[] };
+type IntegratedRecord = ScoreSession & {
+  clock: SavedClock;
+  dice: number[];
+  gamePresetId?: string;
+  gamePresetSegmentIndex?: number;
+  clockRevision?: number;
+};
 
 const newSession = (number: number): IntegratedRecord => {
   const now = Date.now();
@@ -41,6 +48,9 @@ export default function IntegratedSession() {
   const [runningClockId, setRunningClockId] = useState<number | null>(null);
   const selected =
     sessions.find((session) => session.id === selectedId) ?? null;
+  const selectedPreset = selected?.gamePresetId
+    ? Object.values(GAME_TIME_PRESETS).find((preset) => preset.id === selected.gamePresetId)
+    : undefined;
   const modalCloseRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
@@ -91,6 +101,41 @@ export default function IntegratedSession() {
   const updateClock = (clock: SavedClock) =>
     updateSelected((session) => ({ ...session, clock }));
 
+  const selectPreset = (presetId: string) => {
+    const preset = Object.values(GAME_TIME_PRESETS).find((item) => item.id === presetId);
+    if (!preset) {
+      updateSelected((session) => ({
+        ...session,
+        gamePresetId: undefined,
+        gamePresetSegmentIndex: undefined,
+      }));
+      return;
+    }
+    applyPresetSegment(preset, 0);
+  };
+
+  const applyPresetSegment = (preset: (typeof GAME_TIME_PRESETS)[string], index: number) => {
+    const segment = preset.segments[index];
+    if (!segment) return;
+    const hours = Math.floor(segment.durationSeconds / 3600);
+    const minutes = Math.floor((segment.durationSeconds % 3600) / 60);
+    const seconds = segment.durationSeconds % 60;
+    updateSelected((session) => ({
+      ...session,
+      gamePresetId: preset.id,
+      gamePresetSegmentIndex: index,
+      clockRevision: (session.clockRevision ?? 0) + 1,
+      clock: {
+        ...session.clock,
+        name: `${preset.name} — ${segment.label}`,
+        mode: "countdown",
+        time: segment.durationSeconds,
+        durationInput: `${hours}:${minutes}:${seconds}`,
+      },
+    }));
+    setRunningClockId(null);
+  };
+
   return (
     <section className="mt-8 grid grid-cols-1 gap-4">
       {selected ? (
@@ -130,12 +175,54 @@ export default function IntegratedSession() {
                     compact
                     key={selected.id}
                     savedClock={selected.clock}
+                    clockRevision={selected.clockRevision ?? 0}
                     onClockChange={updateClock}
                     isRunning={runningClockId === selected.clock.id}
                     onRunningChange={(running) => setRunningClockId(running ? selected.clock.id : null)}
                     minimized={false}
                     onMinimize={closeExpandedTool}
                   />
+                  {expandedTool === "clock" && (
+                    <div className="mt-4 rounded-xl border border-slate-200 p-4 dark:border-slate-700">
+                      <label className="flex flex-col gap-2 text-sm font-medium">
+                        Game preset
+                        <select
+                          value={selectedPreset?.id ?? ""}
+                          disabled={runningClockId === selected.clock.id}
+                          onChange={(event) => selectPreset(event.target.value)}
+                          className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-base dark:border-slate-600 dark:bg-slate-800"
+                        >
+                          <option value="">No preset</option>
+                          {Object.values(GAME_TIME_PRESETS).map((preset) => (
+                            <option key={preset.id} value={preset.id}>{preset.name}</option>
+                          ))}
+                        </select>
+                      </label>
+                      {selectedPreset && (
+                        <div className="mt-3 flex flex-col gap-3">
+                          {selectedPreset.notes && <p className="text-sm text-slate-500 dark:text-slate-300">{selectedPreset.notes}</p>}
+                          <label className="flex flex-col gap-2 text-sm font-medium">
+                            Timer segment
+                            <select
+                              value={Math.min(selected?.gamePresetSegmentIndex ?? 0, selectedPreset.segments.length - 1)}
+                              disabled={runningClockId === selected.clock.id}
+                              onChange={(event) => applyPresetSegment(selectedPreset, Number(event.target.value))}
+                              className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-base dark:border-slate-600 dark:bg-slate-800"
+                            >
+                              {selectedPreset.segments.map((segment, index) => (
+                                <option key={`${segment.label}-${index}`} value={index}>
+                                  {index + 1}. {segment.label} ({segment.type}, {Math.floor(segment.durationSeconds / 60)}:{String(segment.durationSeconds % 60).padStart(2, "0")})
+                                </option>
+                              ))}
+                            </select>
+                          </label>
+                          <p className="text-xs text-slate-500 dark:text-slate-400">
+                            {selectedPreset.isTimeBased ? "Game timing preset" : "Match is score based; use these timers for intervals."} Select a segment to load it as a stopped countdown.
+                          </p>
+                        </div>
+                      )}
+                    </div>
+                  )}
                 </div>
               </div>
               <DiceWidget

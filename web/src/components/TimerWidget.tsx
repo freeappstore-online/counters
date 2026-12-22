@@ -19,6 +19,8 @@ type TimerWidgetProps = {
   controlledTime?: number;
   onTimeChange?: (time: number) => void;
   runTimer?: boolean;
+  /** Increment to force the widget to adopt an externally applied clock setup. */
+  clockRevision?: number;
 };
 
 export type SavedClock = {
@@ -55,6 +57,7 @@ export default function TimerWidget({
   controlledTime,
   onTimeChange,
   runTimer = true,
+  clockRevision = 0,
 }: TimerWidgetProps) {
   const [localTime, setLocalTime] = useState(savedClock?.time ?? 0);
   const time = controlledTime ?? localTime;
@@ -76,6 +79,8 @@ export default function TimerWidget({
   const [durationMinutes, setDurationMinutes] = useState(initialMinutes);
   const [durationSeconds, setDurationSeconds] = useState(initialSeconds);
   const [reminderMessage, setReminderMessage] = useState("");
+  const syncedRevision = React.useRef(clockRevision);
+  const publishedRevision = React.useRef(clockRevision);
 
   const updateTime = (next: number | ((current: number) => number)) => {
     const value = typeof next === "function" ? next(timeRef.current) : next;
@@ -97,8 +102,22 @@ export default function TimerWidget({
     setDurationHours(parts.length === 3 ? parts[0] : "0");
     setDurationMinutes(parts.length === 1 ? parts[0] : parts[parts.length - 2] ?? "0");
     setDurationSeconds(parts.length === 1 ? "0" : parts[parts.length - 1] ?? "0");
-    if (timeRef.current !== savedClock.time) updateTime(savedClock.time);
-  }, [savedClock?.id, savedClock?.name, savedClock?.mode, savedClock?.time, savedClock?.durationInput]);
+    // Time is already controlled by the parent when onTimeChange is provided.
+    // Copying each savedClock tick back here races with the interval and makes
+    // the display jump between adjacent seconds. Only seed local time when
+    // this widget owns its clock.
+    if (syncedRevision.current !== clockRevision) {
+      syncedRevision.current = clockRevision;
+      timeRef.current = savedClock.time;
+      setLocalTime(savedClock.time);
+      setHasStarted(false);
+      setHasCompleted(false);
+      setReminderMessage("");
+    } else if (!onTimeChange && timeRef.current !== savedClock.time) {
+      timeRef.current = savedClock.time;
+      setLocalTime(savedClock.time);
+    }
+  }, [savedClock?.id, savedClock?.name, savedClock?.mode, savedClock?.time, savedClock?.durationInput, clockRevision]);
 
   useEffect(() => {
     if (!isRunning || !runTimer) return;
@@ -126,6 +145,10 @@ export default function TimerWidget({
 
   useEffect(() => {
     if (!savedClock || !onClockChange) return;
+    if (publishedRevision.current !== clockRevision) {
+      publishedRevision.current = clockRevision;
+      return;
+    }
     if (
       savedClock.name === name &&
       savedClock.mode === mode &&
@@ -135,7 +158,7 @@ export default function TimerWidget({
       return;
     if (lastPublishedTime.current !== time) lastPublishedTime.current = time;
     onClockChange({ ...savedClock, name, mode, time, durationInput });
-  }, [name, mode, time, durationInput, savedClock?.id, onClockChange]);
+  }, [name, mode, time, durationInput, savedClock?.id, onClockChange, clockRevision]);
 
   const parseDuration = (hours: string, minutes: string, seconds: string) => {
     if (![hours, minutes, seconds].every((part) => /^\d+$/.test(part))) return null;
@@ -214,6 +237,9 @@ export default function TimerWidget({
       {minimized ? (
         <div className="flex min-w-0 items-center justify-between gap-2">
           <div className="min-w-0">
+            <p className="truncate text-xs font-medium text-slate-500 dark:text-slate-400">
+              {name}
+            </p>
             <p className="text-[10px] font-medium uppercase tracking-wide text-slate-400 dark:text-slate-500">
               {mode === "countdown"
                 ? `Countdown · ${durationHours.padStart(2, "0")}:${durationMinutes.padStart(2, "0")}:${durationSeconds.padStart(2, "0")}`
@@ -266,7 +292,6 @@ export default function TimerWidget({
             />
           )}
           <div className="flex gap-2 justify-center w-full max-w-60">
-            {!onMinimize && (
             <Inputs
               width="w-full"
               textAlign="text-center"
@@ -276,7 +301,6 @@ export default function TimerWidget({
               disabled={isRunning}
               onChange={(event) => setName(event.target.value)}
             />
-            )}
             {removeClock && (
               <Buttons
                 onClick={removeClock}
