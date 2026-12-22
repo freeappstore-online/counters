@@ -9,6 +9,7 @@ import TasbeehCounterWidget from "./components/TasbeehCounterWidget";
 import ScoreSessions, { type ScoreSession } from "./components/ScoreSessions";
 import CurrentScoreSession from "./components/CurrentScoreSession";
 import IntegratedSession from "./components/IntegratedSession";
+import GuideComponent from "./components/GuideComponent";
 
 // "counters" is replaced by the CLI scaffold or deployment flow with this app's id.
 export const fas = initApp({ appId: "counters" });
@@ -241,13 +242,21 @@ function TallyCounter() {
         description="Keep track of scores for multiple players or items"
       />
       {selectedSession ? (
-        <div className="flex flex-col gap-4">
-          <div>
+        <div className="space-y-4">
+          <div className="flex justify-between items-center w-full gap-4">
             <Buttons
               variable="secondary"
               onClick={() => setSelectedId(null)}
               label="← All Tallies"
             />
+            <GuideComponent title="Tally">
+              {`1. Define a Title of the Tally Session.\n
+              2. Add players / items, there is no limit in a single session.\n
+              3. Change the player / item name if applicablen\n
+              4. Press + or - to add or subtract value, a pop up will appear to allow selecting a score or enter your own score.\n
+              5. To remove a player / item, press the **Trash** button.\n
+              6. To return to other sessions, press **All Tallies**`}
+            </GuideComponent>
           </div>
 
           <CurrentScoreSession

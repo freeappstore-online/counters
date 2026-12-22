@@ -214,9 +214,6 @@ export default function TimerWidget({
       {minimized ? (
         <div className="flex min-w-0 items-center justify-between gap-2">
           <div className="min-w-0">
-            <p className="truncate text-xs font-medium text-slate-500 dark:text-slate-400">
-              {name}
-            </p>
             <p className="text-[10px] font-medium uppercase tracking-wide text-slate-400 dark:text-slate-500">
               {mode === "countdown"
                 ? `Countdown · ${durationHours.padStart(2, "0")}:${durationMinutes.padStart(2, "0")}:${durationSeconds.padStart(2, "0")}`
@@ -269,6 +266,7 @@ export default function TimerWidget({
             />
           )}
           <div className="flex gap-2 justify-center w-full max-w-60">
+            {!onMinimize && (
             <Inputs
               width="w-full"
               textAlign="text-center"
@@ -278,6 +276,7 @@ export default function TimerWidget({
               disabled={isRunning}
               onChange={(event) => setName(event.target.value)}
             />
+            )}
             {removeClock && (
               <Buttons
                 onClick={removeClock}
