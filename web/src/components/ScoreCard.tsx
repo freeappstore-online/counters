@@ -58,12 +58,15 @@ import { useState } from "react";
 import Buttons from "./Buttons";
 import AddScoreModal from "./AddScoreModal";
 import Inputs from "./Inputs";
+import type { Sport } from "../constant/GameScorePresets";
 
 type ScoreCardProps = {
   name: string;
   currentScore: number;
   deletePlayer: () => void;
   onChange: (name: string, score: number) => void;
+  sport: Sport;
+  canDelete: boolean;
 };
 
 export default function ScoreCard({
@@ -71,6 +74,8 @@ export default function ScoreCard({
   currentScore,
   deletePlayer,
   onChange,
+  sport,
+  canDelete,
 }: ScoreCardProps) {
   const [bgColor] = useState<string>(useColorGenerator);
   const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
@@ -135,6 +140,7 @@ export default function ScoreCard({
                 deletePlayer();
               }}
               label={<Trash size={20} />}
+              disabled={!canDelete}
             />
           </div>
         </div>
@@ -143,6 +149,7 @@ export default function ScoreCard({
           direction={scoreDirection}
           onClose={() => setIsModalOpen(false)}
           onSelect={applyScoreChange}
+          sport={sport}
         />
       </Card>
     </>

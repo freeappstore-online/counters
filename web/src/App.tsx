@@ -108,7 +108,9 @@ function Home() {
   return (
     <>
       <div className="flex flex-col justify-center items-center w-full h-[50vh] text-center gap-4">
-        <p className="text-4xl font-bold">Welcome to <span className="text-blue-500">Counters</span>!</p>
+        <p className="text-4xl font-bold">
+          Welcome to <span className="text-blue-500">Counters</span>!
+        </p>
         <p className="text-xl font-semibold md:w-1/2">
           An one-stop web app for all counting needs. Keep track of scores,
           tally numbers, and even roll a dice!
@@ -119,7 +121,9 @@ function Home() {
           variable="primary"
           customClassName="mt-10"
         />
-        <p className="text-sm text-slate-300">Includes a score board, game clock and dice in a single dashboard</p>
+        <p className="text-sm text-slate-300">
+          Includes a score board, game clock and dice in a single dashboard
+        </p>
       </div>
       <hr className="py-4 text-slate-100/30"></hr>
       <p className="text-xl py-2">Quick Menu</p>
@@ -212,7 +216,7 @@ function TallyCounter() {
     const session: ScoreSession = {
       id: `${now}-${Math.random().toString(36).slice(2)}`,
       title: `Game ${sessions.length + 1}`,
-      players: [],
+      players: [{ id: now, name: "Player 1", score: 0 }],
       createdAt: now,
       updatedAt: now,
     };
@@ -237,10 +241,20 @@ function TallyCounter() {
 
   return (
     <>
-      <PageHeader
-        title="Tally Counter"
-        description="Keep track of scores for multiple players or items"
-      />
+      <div className="flex items-center justify-between gap-4">
+        <PageHeader
+          title="Tally Counter"
+          description="Keep track of scores for multiple players or items"
+        />
+        <GuideComponent title="Tally">
+          {`1. Define a Title of the Tally Session.\n
+              2. Add players / items, there is no limit in a single session.\n
+              3. Change the player / item name if applicablen\n
+              4. Press + or - to add or subtract value, a pop up will appear to allow selecting a score or enter your own score.\n
+              5. To remove a player / item, press the **Trash** button.\n
+              6. To return to other sessions, press **All Tallies**`}
+        </GuideComponent>
+      </div>
       {selectedSession ? (
         <div className="space-y-4">
           <div className="flex justify-between items-center w-full gap-4">
@@ -249,14 +263,6 @@ function TallyCounter() {
               onClick={() => setSelectedId(null)}
               label="← All Tallies"
             />
-            <GuideComponent title="Tally">
-              {`1. Define a Title of the Tally Session.\n
-              2. Add players / items, there is no limit in a single session.\n
-              3. Change the player / item name if applicablen\n
-              4. Press + or - to add or subtract value, a pop up will appear to allow selecting a score or enter your own score.\n
-              5. To remove a player / item, press the **Trash** button.\n
-              6. To return to other sessions, press **All Tallies**`}
-            </GuideComponent>
           </div>
 
           <CurrentScoreSession
@@ -280,10 +286,13 @@ function TallyCounter() {
 function Dice() {
   return (
     <>
-      <PageHeader
-        title="Dice"
-        description="Press the dice to roll it. You can add up to 4 dice and remove them as needed."
-      />
+      <div className="flex items-center justify-between gap-4">
+        <PageHeader
+          title="Dice"
+          description="Press the dice to roll it. You can add up to 4 dice and remove them as needed."
+        />
+        <GuideComponent title="Dice">{`1. Tap the dice or press Roll to roll all dice.\n2. Use Add a Die or Remove a Die to choose how many dice to roll.\n3. You can use up to four dice. The total is shown beside the dice.`}</GuideComponent>
+      </div>
       <DiceWidget />
     </>
   );
@@ -351,10 +360,13 @@ function GameClock() {
 
   return (
     <>
-      <PageHeader
-        title="Game Clock"
-        description="Run up to six independent stopwatches or countdowns with reminders."
-      />
+      <div className="flex items-center justify-between gap-4">
+        <PageHeader
+          title="Game Clock"
+          description="Run up to six independent stopwatches or countdowns with reminders."
+        />
+        <GuideComponent title="Game Clock">{`1. Add clocks as needed, up to six.\n2. Choose Stopwatch to count up or Countdown to set a duration.\n3. Set the clock name and countdown duration before starting.\n4. Press Start, then Stop or Resume as needed. Use Reset to clear a stopped clock.\n5. Removed clocks remain available in Clock History.`}</GuideComponent>
+      </div>
       <div className="mb-4 flex flex-wrap items-center gap-4">
         <Buttons
           onClick={addClock}
@@ -427,10 +439,13 @@ function GameClock() {
 function TasbeehCounter() {
   return (
     <>
-      <PageHeader
-        title="Tasbeeh Counter"
-        description="Track your repeats on short phrases of remembrance"
-      />
+      <div className="flex items-center justify-between gap-4">
+        <PageHeader
+          title="Tasbeeh Counter"
+          description="Track your repeats on short phrases of remembrance"
+        />
+        <GuideComponent title="Tasbeeh Counter">{`1. Choose a preset target or enter a custom target.\n2. Tap the large counter to add one.\n3. Use -1 to undo a count.\n4. When the target is reached, the count resets and the cycle total increases.\n5. Press Reset All to clear the count, target, and cycles.`}</GuideComponent>
+      </div>
       <TasbeehCounterWidget />
     </>
   );
@@ -439,10 +454,13 @@ function TasbeehCounter() {
 function IntegratedGameDashboard() {
   return (
     <>
-      <PageHeader
-        title="Integrated Game Dashboard"
-        description="Keep a game clock, dice, and score tally together in one locally saved session."
-      />
+      <div className="flex items-center justify-between">
+        <PageHeader
+          title="Integrated Game Dashboard"
+          description="Keep a game clock, dice, and score tally together in one locally saved session."
+        />
+        <GuideComponent title="Integrated Game Dashboard">{`1. Start an integrated session or open a saved session.\n2. Use the compact clock and dice controls, or open Settings for their full controls.\n3. Choose a game timing preset in the clock settings when useful.\n4. Add players or items to the tally and update scores with + or -.\n5. Use Random Names to assign names to the current players.\n6. Sessions save automatically on this device.`}</GuideComponent>
+      </div>
       <IntegratedSession />
     </>
   );

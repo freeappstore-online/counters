@@ -21,7 +21,7 @@ const newSession = (number: number): IntegratedRecord => {
   return {
     id: `${now}-${Math.random().toString(36).slice(2)}`,
     title: `Integrated Session ${number}`,
-    players: [],
+    players: [{ id: now, name: "Player 1", score: 0 }],
     createdAt: now,
     updatedAt: now,
     clock: {

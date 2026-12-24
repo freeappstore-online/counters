@@ -2,16 +2,19 @@ import { Modal } from "@freeappstore/sdk/ui";
 import React, { useEffect, useState } from "react";
 import Buttons from "./Buttons";
 import Inputs from "./Inputs";
+import type { Sport } from "../constant/GameScorePresets";
+import { GAME_SCORE_PRESET } from "../constant/GameScorePresets";
 
 type AddScoreModalProps = {
   open: boolean;
   onClose: () => void;
   onSelect: (value: number) => void;
   direction: "add" | "subtract";
+  sport: Sport;
 };
 
-export default function AddScoreModal({ open, onClose, onSelect, direction }: AddScoreModalProps) {
-  const scoreOptions = [1, 2, 5, 10];
+export default function AddScoreModal({ open, onClose, onSelect, direction, sport }: AddScoreModalProps) {
+  const scoreOptions = GAME_SCORE_PRESET[sport];
   const [customValue, setCustomValue] = useState("");
 
   useEffect(() => {
@@ -29,7 +32,7 @@ export default function AddScoreModal({ open, onClose, onSelect, direction }: Ad
   return (
     <>
       <Modal open={open} onClose={onClose} title={`Select amount to ${direction}`}>
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
           {scoreOptions.map((score) => (
             <Buttons
               key={score}

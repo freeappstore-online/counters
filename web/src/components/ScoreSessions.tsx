@@ -1,6 +1,7 @@
 import { Card } from "@freeappstore/sdk/ui";
 import { Archive, ArrowLeft, Plus, Trash2 } from "lucide-react";
 import Buttons from "./Buttons";
+import type { Sport } from "../constant/GameScorePresets";
 
 export type ScorePlayer = { id: number; name: string; score: number };
 
@@ -10,6 +11,7 @@ export type ScoreSession = {
   players: ScorePlayer[];
   createdAt: number;
   updatedAt: number;
+  sport?: Sport;
 };
 
 type ScoreSessionsProps = {
