@@ -22,17 +22,20 @@ export default function TasbeehCounterWidget() {
   );
   const [customValue, setCustomValue] = React.useState("");
   const { current, target, cycles } = session;
-  const percentage = Math.min((current / target) * 100, 100);
+  const percentage = target == 0 ? 0 : Math.min((current / target) * 100, 100);
 
   const chooseTarget = (value: number) => {
     if (!Number.isSafeInteger(value) || value <= 0) return;
     setSession((saved) => ({ ...saved, target: value, selectedPreset: value }));
+    setCustomValue("")
   };
 
   const customValueEntered = (value: number) => {
     if (!Number.isSafeInteger(value) || value <= 0) return;
     setSession((saved) => ({ ...saved, target: value, selectedPreset: null }));
   };
+
+  
 
   const increment = () => {
     setSession((saved) => {
@@ -48,6 +51,16 @@ export default function TasbeehCounterWidget() {
       ...saved,
       current: Math.max(0, saved.current - 1),
     }));
+
+  const emptyTarget = target == 0;
+
+  const resetCurrent = () => {
+    if (window.confirm("Are you sure you want to reset the current count?")) {
+      setSession((saved) => {
+        return { ...saved, current: 0 };
+      });
+    }
+  };
 
   const resetAll = () => {
     if (window.confirm("Are you sure you want to reset all?")) {
@@ -65,7 +78,9 @@ export default function TasbeehCounterWidget() {
             key={value}
             onClick={() => chooseTarget(value)}
             label={value}
-            variable={session.selectedPreset === value ? "primary" : "secondary"}
+            variable={
+              session.selectedPreset === value ? "primary" : "secondary"
+            }
             customClassName={`font-bold ${session.selectedPreset === value ? "ring-2 ring-blue-500 ring-offset-2 dark:ring-offset-slate-900" : ""}`}
             fontSize="text-2xl"
             ariaPressed={session.selectedPreset === value}
@@ -88,8 +103,10 @@ export default function TasbeehCounterWidget() {
       </div>
       <button
         type="button"
-        className="relative size-80 cursor-pointer rounded-full focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-500"
+        className="relative size-80 cursor-pointer rounded-full focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-500
+        disabled:cursor-not-allowed"
         onClick={increment}
+        disabled={emptyTarget}
         aria-label={`Tasbeeh count ${current} of ${target}. Press to count.`}
       >
         <svg
@@ -125,10 +142,18 @@ export default function TasbeehCounterWidget() {
               {target}
             </span>
           </p>
-          <p className="text-center">Press here to count.</p>
-          <p>
-            Cycles: <span className="font-bold">{cycles}</span>
+          <p className="text-center w-40">
+            {emptyTarget
+              ? "Please set a number from selection."
+              : "Press here to count."}
           </p>
+          {!emptyTarget ? (
+            <p>
+              Cycles: <span className="font-bold">{cycles}</span>
+            </p>
+          ) : (
+            ""
+          )}
         </div>
       </button>
       <div className="flex flex-col items-center justify-center gap-4">
@@ -137,15 +162,23 @@ export default function TasbeehCounterWidget() {
           label="-1"
           variable="secondary"
           fontSize="text-2xl"
-          customClassName="w-30"
+          customClassName="w-40"
           disabled={current === 0}
         />
-        <Buttons
-          onClick={resetAll}
-          label="Reset All"
-          variable="error"
-          customClassName="w-30"
-        />
+        <div className="flex gap-4">
+          <Buttons
+            onClick={resetCurrent}
+            label="Reset Current"
+            variable="secondary"
+            customClassName="w-40"
+          />
+          <Buttons
+            onClick={resetAll}
+            label="Reset All"
+            variable="error"
+            customClassName="w-40"
+          />
+        </div>
       </div>
     </Card>
   );
