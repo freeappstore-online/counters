@@ -102,12 +102,12 @@ export default function ScoreCard({
           backgroundColor: `color-mix(in srgb, ${bgColor}, black 40%`,
         }}
       >
-        <div className="flex flex-col md:flex-row items-center justify-between gap-4">
+        <div className="flex md:flex-row items-center justify-between gap-4">
           <div className="w-full flex items-center justify-between gap-2">
             <Inputs
-              width="w-30 md:w-40"
+              width="w-25 md:w-40"
               fontWeight="font-bold"
-              fontSize="text-xl md:text-2xl"
+              fontSize="text-base md:text-2xl"
               customStyle="text-white border-0 bg-slate-100/10"
               value={name}
               onChange={(event) => onChange(event.target.value, currentScore)}
@@ -117,18 +117,18 @@ export default function ScoreCard({
             </p>
           </div>
           <div className="w-full flex items-center justify-between gap-2">
-            <div className="flex gap-4 bg-slate-100/20 rounded-full">
+            <div className="flex font-bold gap-4 bg-slate-100/20 rounded-full">
               <Buttons
                 onClick={() => openScoreModal("add")}
                 label="+"
-                fontSize="text-4xl"
+                fontSize="text-xl md:text-4xl"
                 variable="transparent"
                 customClassName="text-white"
               />
               <Buttons
                 onClick={() => openScoreModal("subtract")}
                 label="-"
-                fontSize="text-4xl"
+                fontSize="txt-xl md:text-4xl"
                 variable="transparent"
                 customClassName="text-white"
               />

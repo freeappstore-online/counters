@@ -10,6 +10,7 @@ import ScoreSessions, { type ScoreSession } from "./components/ScoreSessions";
 import CurrentScoreSession from "./components/CurrentScoreSession";
 import IntegratedSession from "./components/IntegratedSession";
 import GuideComponent from "./components/GuideComponent";
+import { useIsMobile } from "./components/useIsMobile";
 
 // "counters" is replaced by the CLI scaffold or deployment flow with this app's id.
 export const fas = initApp({ appId: "counters" });
@@ -452,6 +453,7 @@ function TasbeehCounter() {
 }
 
 function IntegratedGameDashboard() {
+  const isTooSmall = useIsMobile(768);
   return (
     <>
       <div className="flex items-center justify-between">
@@ -461,6 +463,8 @@ function IntegratedGameDashboard() {
         />
         <GuideComponent title="Integrated Game Dashboard">{`1. Start an integrated session or open a saved session.\n2. Use the compact clock and dice controls, or open Settings for their full controls.\n3. Choose a game timing preset in the clock settings when useful.\n4. Add players or items to the tally and update scores with + or -.\n5. Use Random Names to assign names to the current players.\n6. Sessions save automatically on this device.`}</GuideComponent>
       </div>
+      {isTooSmall && <Card className="bg-warning/50">It is recommended to use this feature on a tablet or desktop device.</Card>}
+      
       <IntegratedSession />
     </>
   );
